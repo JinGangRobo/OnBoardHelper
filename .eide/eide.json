@@ -1,0 +1,527 @@
+{
+  "name": "OnBoardSDK_STM32",
+  "type": "ARM",
+  "dependenceList": [],
+  "srcDirs": [],
+  "virtualFolder": {
+    "name": "<virtual_root>",
+    "files": [],
+    "folders": [
+      {
+        "name": "User",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/cppforstm32.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/main.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/FlightControlSample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/MissionSample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/CameraGimbalSample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/MobileSample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/TelemetrySample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/Activate.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/Receive.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/TimeSyncSample.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/User/PayloadSample.cpp"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "doc",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/doc/readme.txt"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "LIB",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/misc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_adc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_can.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_crc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_dac.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_dcmi.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_dma.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_exti.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_flash.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_fsmc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_gpio.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_i2c.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_iwdg.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_pwr.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_rcc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_rng.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_rtc.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_sdio.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_spi.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_syscfg.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_tim.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_usart.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_wwdg.c"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "CMSIS",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/CMSIS/src/system_stm32f4xx.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Lib/CMSIS/src/startup_stm32f40_41xxx.s"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "DJIlib",
+        "files": [
+          {
+            "path": "osdk-core/api/src/dji_error.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_vehicle.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_command.cpp"
+          },
+          {
+            "path": "osdk-core/protocol/src/dji_open_protocol.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_camera.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_control.cpp"
+          },
+          {
+            "path": "osdk-core/hal/src/dji_hard_driver.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_hotpoint.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_mfio.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_mission_manager.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_mobile_communication.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_mobile_device.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_hardware_sync.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_subscription.cpp"
+          },
+          {
+            "path": "osdk-core/hal/src/dji_memory.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_ack.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_waypoint.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_broadcast.cpp"
+          },
+          {
+            "path": "osdk-core/utility/src/dji_singleton.cpp"
+          },
+          {
+            "path": "osdk-core/protocol/src/dji_aes.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_gimbal.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_virtual_rc.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_version.cpp"
+          },
+          {
+            "path": "osdk-core/platform/STM32/src/STM32F4SerialDriver.cpp"
+          },
+          {
+            "path": "osdk-core/platform/STM32/src/STM32F4DataGuard.cpp"
+          },
+          {
+            "path": "osdk-core/hal/src/dji_thread_manager.cpp"
+          },
+          {
+            "path": "osdk-core/platform/default/src/dji_memory_default.cpp"
+          },
+          {
+            "path": "osdk-core/utility/src/dji_circular_buffer.cpp"
+          },
+          {
+            "path": "osdk-core/hal/src/dji_log.cpp"
+          },
+          {
+            "path": "osdk-core/protocol/src/dji_protocol_base.cpp"
+          },
+          {
+            "path": "osdk-core/hal/src/dji_platform_manager.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_payload_device.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_camera_manager.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_flight_controller.cpp"
+          },
+          {
+            "path": "osdk-core/api/src/dji_psdk_manager.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/flight/dji_flight_actions_module.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/flight/dji_flight_assistant_module.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/flight/dji_flight_link.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/payload/dji_camera_module.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/payload/dji_payload_base.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/payload/dji_payload_link.cpp"
+          },
+          {
+            "path": "osdk-core/modules/src/payload/dji_psdk_module.cpp"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "Driver",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/driver.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/led.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/buzzer.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/time.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/control.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/comunication.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/sub_information.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/pid.cpp"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/Driver/optical_flow.cpp"
+          }
+        ],
+        "folders": []
+      },
+      {
+        "name": "::CMSIS",
+        "files": [],
+        "folders": []
+      }
+    ]
+  },
+  "outDir": "build",
+  "deviceName": null,
+  "packDir": null,
+  "miscInfo": {
+    "uid": "81491cb77a172c5c77437d995ba9fad7"
+  },
+  "targets": {
+    "DJI_LIB": {
+      "excludeList": [],
+      "toolchain": "AC5",
+      "compileConfig": {
+        "cpuType": "Cortex-M4",
+        "floatingPointHardware": "single",
+        "scatterFilePath": "sample/STM32/OnBoardSDK_STM32/Project/Objects/osdk_stm32.sct",
+        "useCustomScatterFile": false,
+        "storageLayout": {
+          "RAM": [
+            {
+              "tag": "RAM",
+              "id": 1,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "noInit": false
+            },
+            {
+              "tag": "RAM",
+              "id": 2,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "noInit": false
+            },
+            {
+              "tag": "RAM",
+              "id": 3,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "noInit": false
+            },
+            {
+              "tag": "IRAM",
+              "id": 1,
+              "mem": {
+                "startAddr": "0x20000000",
+                "size": "0x20000"
+              },
+              "isChecked": true,
+              "noInit": false
+            },
+            {
+              "tag": "IRAM",
+              "id": 2,
+              "mem": {
+                "startAddr": "0x10000000",
+                "size": "0x10000"
+              },
+              "isChecked": true,
+              "noInit": false
+            }
+          ],
+          "ROM": [
+            {
+              "tag": "ROM",
+              "id": 1,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "isStartup": false
+            },
+            {
+              "tag": "ROM",
+              "id": 2,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "isStartup": false
+            },
+            {
+              "tag": "ROM",
+              "id": 3,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "isStartup": false
+            },
+            {
+              "tag": "IROM",
+              "id": 1,
+              "mem": {
+                "startAddr": "0x8000000",
+                "size": "0x100000"
+              },
+              "isChecked": true,
+              "isStartup": true
+            },
+            {
+              "tag": "IROM",
+              "id": 2,
+              "mem": {
+                "startAddr": "0x0",
+                "size": "0x0"
+              },
+              "isChecked": false,
+              "isStartup": false
+            }
+          ]
+        },
+        "options": "null"
+      },
+      "uploader": "STLink",
+      "uploadConfig": {
+        "bin": "",
+        "proType": "SWD",
+        "resetMode": "default",
+        "runAfterProgram": true,
+        "speed": 4000,
+        "address": "0x8000000",
+        "elFile": "None",
+        "optionBytes": ".eide/dji_lib.st.option.bytes.ini",
+        "otherCmds": ""
+      },
+      "uploadConfigMap": {
+        "JLink": {
+          "bin": "",
+          "baseAddr": "",
+          "cpuInfo": {
+            "vendor": "null",
+            "cpuName": "null"
+          },
+          "proType": 1,
+          "speed": 8000,
+          "otherCmds": ""
+        }
+      },
+      "custom_dep": {
+        "name": "default",
+        "incList": [
+          "sample/STM32/OnBoardSDK_STM32/Lib/CMSIS/inc",
+          "sample/STM32/OnBoardSDK_STM32/Lib/STM32F4xx_StdPeriph_Driver/inc",
+          "sample/STM32/OnBoardSDK_STM32/User",
+          "sample/STM32/OnBoardSDK_STM32/Bsp",
+          "osdk-core/api/inc",
+          "osdk-core/hal/inc",
+          "osdk-core/protocol/inc",
+          "osdk-core/platform/STM32/inc",
+          "osdk-core/utility/inc",
+          "osdk-core/platform/default/inc",
+          "sample/STM32/OnBoardSDK_STM32/Driver",
+          ".cmsis/include",
+          "sample/STM32/OnBoardSDK_STM32/Project/RTE/_DJI_LIB",
+          "osdk-core/modules/inc/payload",
+          "osdk-core/modules/inc/flight",
+          "osdk-core/modules/inc"
+        ],
+        "libList": [],
+        "defineList": [
+          "USE_STDPERIPH_DRIVER",
+          "STM32F40_41xxx",
+          "USE_STM324xG_EVAL",
+          "STM32",
+          "STM32F40x",
+          "ARM_MATH_CM4",
+          "__FPU_PRESENT"
+        ]
+      },
+      "builderOptions": {
+        "AC5": {
+          "version": 4,
+          "beforeBuildTasks": [],
+          "afterBuildTasks": [],
+          "global": {
+            "use-microLIB": true,
+            "output-debug-info": "enable"
+          },
+          "c/cpp-compiler": {
+            "optimization": "level-0",
+            "one-elf-section-per-function": true,
+            "c99-mode": true,
+            "C_FLAGS": "--exceptions --cpp11  -DWAYPOINT_MISSION_SAMPLE",
+            "CXX_FLAGS": "--exceptions --cpp11  -DWAYPOINT_MISSION_SAMPLE",
+            "warnings": "no-warnings"
+          },
+          "asm-compiler": {
+            "misc-controls": "--exceptions"
+          },
+          "linker": {
+            "output-format": "elf",
+            "xo-base": "",
+            "ro-base": "0x08000000",
+            "rw-base": "0x20000000"
+          }
+        }
+      }
+    }
+  },
+  "version": "3.5"
+}
