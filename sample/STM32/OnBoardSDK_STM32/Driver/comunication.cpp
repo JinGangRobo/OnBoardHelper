@@ -16,7 +16,7 @@ static void
 u8 Pre_data[SEND_BUF_SIZE]; // 发送数据缓冲区
 
 static void
-Ano_Usart_Config()
+Ano_Usart_Config() // What the fuck is that, now unused
 {
   GPIO_InitTypeDef  GPIO_InitStructure;
   USART_InitTypeDef USART_InitStructure;
@@ -151,7 +151,7 @@ UsartConfig()
 {
   Usart2_Config();
   Usart3_Config();
-  Ano_Usart_Config();
+  // Ano_Usart_Config();
 }
 
 #ifdef __cplusplus
