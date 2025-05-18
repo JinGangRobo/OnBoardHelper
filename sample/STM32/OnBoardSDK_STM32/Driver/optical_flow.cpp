@@ -76,7 +76,7 @@ static void
 optical_data_analysis(uint8_t* data_buf, uint8_t num)
 {
   int8_t          Length             = num;
-  uint8_t         sum                = 0;
+  uint8_t         sumchk             = 0;
   static uint8_t  receiver_flow_flag = 0;
   static uint8_t  _data_len          = 0;
   static uint64_t last_time          = 0;
@@ -85,8 +85,106 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
   {
     switch (receiver_flow_flag)
     {
+      case OFS_HEADER:
+        if (data_buf[num - Length] == 0xAA &&
+            receiver_flow_flag == OFS_HEADER) // head
+        {
+          receiver_flow_flag = OFS_DADDR;
+          Length -= 1;
+        }
+        else
+        {
+          receiver_flow_flag = 0;
+          Length             = 0;
+        }
+        break;
+      case OFS_DADDR:
+        if (data_buf[num - Length] == 0xFF &&
+            receiver_flow_flag == OFS_DADDR) // source head
+        {
+          receiver_flow_flag = OFS_FUNC_ID;
+          Length -= 1;
+        }
+        else
+        {
+          receiver_flow_flag = 0;
+          Length             = 0;
+        }
+        break;
+      case OFS_FUNC_ID:
+        if (data_buf[num - Length] == 0X51 && receiver_flow_flag == OFS_FUNC_ID)
+        {
+          receiver_flow_flag = OFS_OF_PACK;
+        }
+        else if (data_buf[num - Length] == 0X34 &&
+                 receiver_flow_flag == OFS_FUNC_ID)
+        {
+          receiver_flow_flag = OFS_AT_PACK;
+        }
+        Length -= 1;
+        break;
+      case OFS_OF_PACK:
+        _data_len = data_buf[num - Length];
+        for (uint8_t i = num - Length - 3; i < _data_len + 4; i++)
+        {
+          sumchk += data_buf[i];
+        }
+        if (!(sumchk == data_buf[num - Length + _data_len + 1])) // sumcheck
+          return;
+
+        Flow.OF_DX2    = (int16_t)((data_buf[num - Length + 15]) |
+                                data_buf[num - Length + 16]);
+        Flow.OF_DY2    = (int16_t)((data_buf[num - Length + 17]) |
+                                data_buf[num - Length + 18]);
+        Flow.OF_DX2FIX = (int16_t)((data_buf[num - Length + 19]) |
+                                   data_buf[num - Length + 20]);
+        Flow.OF_DY2FIX =
+          (int16_t)(data_buf[num - Length + 21] | data_buf[num - Length + 22]);
+        Flow.OF_QUALITY = data_buf[num - Length + 27];
+        flow_time =
+          (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
+        last_time = v->protocolLayer->getDriver()->getTimeStamp();
+        Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
+        Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
+        Length -= _data_len + 2;
+        receiver_flow_flag = 0;
+        break;
+
+      case OFS_AT_PACK:
+        _data_len = data_buf[num - Length];
+        if (data_buf[num - Length + 1] == 0)
+        {
+          static uint8_t length = 0;
+          // 存历史激光高度数据，求变化率
+          Flow.OF_ALT = (uint32_t)((data_buf[num - Length + 4]) |
+                                   (data_buf[num - Length + 5]) |
+                                   (data_buf[num - Length + 6]) |
+                                   data_buf[num - Length + 7]);
+
+          Flow.HISTORY_OF_ALT[length] = Flow.OF_ALT;
+          length++;
+          if (length == HISTORY_DATA_LENGTH)
+            length = 0;
+          Flow.ALT_RATE_OF_CHANGE =
+            abs((int16_t)(Flow.OF_ALT - Flow.HISTORY_OF_ALT[length]));
+        }
+
+        Length -= _data_len + 8;
+        receiver_flow_flag = 0;
+        break;
+      default:
+        receiver_flow_flag = 0;
+        Length             = 0;
+        break;
+    }
+  }
+  /*
+  while (Length > 0)
+  {
+    switch (receiver_flow_flag)
+    {
       case 0:
-        if (data_buf[num - Length] == 0xAA && receiver_flow_flag == 0)
+        if (data_buf[num - Length] == 0xAA && receiver_flow_flag == 0) // head
         {
           receiver_flow_flag = 1;
           Length -= 1;
@@ -98,7 +196,8 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         }
         break;
       case 1:
-        if (data_buf[num - Length] == 0x22 && receiver_flow_flag == 1)
+        if (data_buf[num - Length] == 0x22 &&
+            receiver_flow_flag == 1) // source head
         {
           receiver_flow_flag = 2;
           Length -= 1;
@@ -109,14 +208,14 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
           Length             = 0;
         }
         break;
-      case 2:
+      case 2: // 0
         if (receiver_flow_flag == 2)
         {
           receiver_flow_flag = 3;
           Length -= 1;
         }
         break;
-      case 3:
+      case 3: // check func frame
         if (data_buf[num - Length] == 0X51 && receiver_flow_flag == 3)
         {
           receiver_flow_flag = 4;
@@ -181,6 +280,7 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         break;
     }
   }
+  */
 }
 
 extern "C" void
