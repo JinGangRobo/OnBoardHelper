@@ -94,7 +94,7 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         }
         else
         {
-          receiver_flow_flag = 0;
+          receiver_flow_flag = OFS_HEADER;
           Length             = 0;
         }
         break;
@@ -107,7 +107,7 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         }
         else
         {
-          receiver_flow_flag = 0;
+          receiver_flow_flag = OFS_HEADER;
           Length             = 0;
         }
         break;
@@ -121,45 +121,65 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         {
           receiver_flow_flag = OFS_AT_PACK;
         }
+        else
+        {
+          receiver_flow_flag = OFS_HEADER;
+          Length             = 0;
+        }
         Length -= 1;
         break;
       case OFS_OF_PACK:
         _data_len = data_buf[num - Length];
-        for (uint8_t i = num - Length - 3; i < _data_len + 4; i++)
+
+        for (uint8_t i = 0; i < _data_len + 4; i++)
         {
           sumchk += data_buf[i];
         }
         if (!(sumchk == data_buf[num - Length + _data_len + 1])) // sumcheck
+        {
+          receiver_flow_flag = OFS_HEADER;
+          Length             = 0;
           return;
+        }
 
-        Flow.OF_DX2    = (int16_t)((data_buf[num - Length + 15]) |
-                                data_buf[num - Length + 16]);
-        Flow.OF_DY2    = (int16_t)((data_buf[num - Length + 17]) |
-                                data_buf[num - Length + 18]);
-        Flow.OF_DX2FIX = (int16_t)((data_buf[num - Length + 19]) |
-                                   data_buf[num - Length + 20]);
-        Flow.OF_DY2FIX =
-          (int16_t)(data_buf[num - Length + 21] | data_buf[num - Length + 22]);
-        Flow.OF_QUALITY = data_buf[num - Length + 27];
-        flow_time =
-          (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
-        last_time = v->protocolLayer->getDriver()->getTimeStamp();
-        Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
-        Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
-        Length -= _data_len + 2;
-        receiver_flow_flag = 0;
-        break;
+        if (data_buf[num - Length + 1] == 2 && data_buf[num - Length + 2] == 1)
+        {
+          Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
+                                  data_buf[num - Length + 3]);
+          Flow.OF_DY2     = (int16_t)((data_buf[num - Length + 6] << 8) |
+                                  data_buf[num - Length + 5]);
+          Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 8] << 8) |
+                                     data_buf[num - Length + 7]);
+          Flow.OF_DY2FIX  = (int16_t)((data_buf[num - Length + 10] << 8) |
+                                     data_buf[num - Length + 9]);
+          Flow.OF_QUALITY = data_buf[num - Length + 15];
 
+          flow_time =
+            (v->protocolLayer->getDriver()->getTimeStamp() - last_time) *
+            0.001f;
+          last_time = v->protocolLayer->getDriver()->getTimeStamp();
+          Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
+          Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
+          Length -= _data_len + 2;
+          receiver_flow_flag = OFS_HEADER;
+          break;
+        }
+        else
+        {
+          Length -= (_data_len + 2);
+          receiver_flow_flag = OFS_HEADER;
+          break;
+        }
       case OFS_AT_PACK:
         _data_len = data_buf[num - Length];
         if (data_buf[num - Length + 1] == 0)
         {
           static uint8_t length = 0;
           // 存历史激光高度数据，求变化率
-          Flow.OF_ALT = (uint32_t)((data_buf[num - Length + 4]) |
-                                   (data_buf[num - Length + 5]) |
-                                   (data_buf[num - Length + 6]) |
-                                   data_buf[num - Length + 7]);
+          Flow.OF_ALT = (uint32_t)((data_buf[num - Length + 1] << 24) |
+                                   (data_buf[num - Length + 2] << 16) |
+                                   (data_buf[num - Length + 3] << 8) |
+                                   data_buf[num - Length + 4]);
 
           Flow.HISTORY_OF_ALT[length] = Flow.OF_ALT;
           length++;
@@ -169,118 +189,15 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
             abs((int16_t)(Flow.OF_ALT - Flow.HISTORY_OF_ALT[length]));
         }
 
-        Length -= _data_len + 8;
-        receiver_flow_flag = 0;
+        Length -= (_data_len + 2);
+        receiver_flow_flag = OFS_HEADER;
         break;
       default:
-        receiver_flow_flag = 0;
+        receiver_flow_flag = OFS_HEADER;
         Length             = 0;
         break;
     }
   }
-  /*
-  while (Length > 0)
-  {
-    switch (receiver_flow_flag)
-    {
-      case 0:
-        if (data_buf[num - Length] == 0xAA && receiver_flow_flag == 0) // head
-        {
-          receiver_flow_flag = 1;
-          Length -= 1;
-        }
-        else
-        {
-          receiver_flow_flag = 0;
-          Length             = 0;
-        }
-        break;
-      case 1:
-        if (data_buf[num - Length] == 0x22 &&
-            receiver_flow_flag == 1) // source head
-        {
-          receiver_flow_flag = 2;
-          Length -= 1;
-        }
-        else
-        {
-          receiver_flow_flag = 0;
-          Length             = 0;
-        }
-        break;
-      case 2: // 0
-        if (receiver_flow_flag == 2)
-        {
-          receiver_flow_flag = 3;
-          Length -= 1;
-        }
-        break;
-      case 3: // check func frame
-        if (data_buf[num - Length] == 0X51 && receiver_flow_flag == 3)
-        {
-          receiver_flow_flag = 4;
-        }
-        else if (data_buf[num - Length] == 0X52 && receiver_flow_flag == 3)
-        {
-          receiver_flow_flag = 5;
-        }
-        Length -= 1;
-        break;
-      case 4:
-        _data_len = data_buf[num - Length];
-        for (uint8_t i = num - Length - 4; i < num - Length + 16; i++)
-        {
-          sum += data_buf[i];
-        }
-        if (!(sum == data_buf[num - Length + _data_len + 1]))
-          return;
-        Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 3] << 8) |
-                                data_buf[num - Length + 4]);
-        Flow.OF_DY2     = (int16_t)((data_buf[num - Length + 5] << 8) |
-                                data_buf[num - Length + 6]);
-        Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 7] << 8) |
-                                   data_buf[num - Length + 8]);
-        Flow.OF_DY2FIX  = (int16_t)(data_buf[num - Length + 9] << 8 |
-                                   data_buf[num - Length + 10]);
-        Flow.OF_QUALITY = data_buf[num - Length + 15];
-        flow_time =
-          (v->protocolLayer->getDriver()->getTimeStamp() - last_time) * 0.001f;
-        last_time = v->protocolLayer->getDriver()->getTimeStamp();
-        Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
-        Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
-        Length -= _data_len + 2;
-        receiver_flow_flag = 0;
-        break;
-      case 5:
-        _data_len = data_buf[num - Length];
-        if (data_buf[num - Length + 1] == 0)
-        {
-          static uint8_t length = 0;
-          // 存历史激光高度数据，求变化率
-          Flow.OF_ALT =
-            (uint16_t)(data_buf[num - Length + 2] | data_buf[num - Length + 3]);
-          Flow.HISTORY_OF_ALT[length] = Flow.OF_ALT;
-          length++;
-          if (length == HISTORY_DATA_LENGTH)
-            length = 0;
-          Flow.ALT_RATE_OF_CHANGE =
-            abs(Flow.OF_ALT - Flow.HISTORY_OF_ALT[length]);
-        }
-        else if (data_buf[num - Length + 1] == 1)
-        {
-          Flow.OF_ALT2 =
-            (uint16_t)(data_buf[num - Length + 2] | data_buf[num - Length + 3]);
-        }
-        Length -= _data_len + 2;
-        receiver_flow_flag = 0;
-        break;
-      default:
-        receiver_flow_flag = 0;
-        Length             = 0;
-        break;
-    }
-  }
-  */
 }
 
 extern "C" void
