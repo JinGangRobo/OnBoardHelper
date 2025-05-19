@@ -2,7 +2,7 @@
 #include "main.h"
 
 _Flow          Flow;
-uint8_t        flow_time;
+double         flow_time;
 static uint8_t rx_data[RX_BUF_NUM];
 
 void

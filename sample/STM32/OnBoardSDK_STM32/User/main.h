@@ -62,7 +62,7 @@
 #include "time.h"
 
 extern Vehicle* v;
-extern uint8_t  flow_time;
+extern double  flow_time;
 extern uint32_t tick; // tick is the time stamp,which record how many ms since u
                       // initialize the system.
 // warnning: after 49 days of non-reset running, tick will RESET to ZERO.
