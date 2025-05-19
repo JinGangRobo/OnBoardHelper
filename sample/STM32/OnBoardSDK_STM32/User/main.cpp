@@ -128,7 +128,8 @@ main()
       buzzer_note(500, 0.5, 200, 0);
 
       // Obtain Control Authority
-      v->obtainCtrlAuthority();
+      // v->obtainCtrlAuthority();
+
       delay_nms(1000);
     }
 
