@@ -61,9 +61,8 @@
 #include "dji_advanced_sensing.hpp"
 #endif
 
-/*! Platform includes:
- *  This set of macros figures out which files to include based on your
- * platform.
+/*! 平台包括：
+ * 这组宏根据您的平台确定要包含的文件。
  */
 
 #ifdef QT
@@ -82,13 +81,10 @@ namespace OSDK
 
 
 
-/*! @brief A top-level encapsulation of a DJI drone/FC connected to your OES.
+/*! @brief 连接到 OES 的 DJI 无人机/FC 的顶级封装。
  *
- * @details This class instantiates objects for all features your drone/FC
- * supports.
- * Create a Vechile object in your code and you will have access to the entire
- * DJI OSDK API.
- *
+ * @details 此类实例化 无人机/FC 的所有功能的对象支持。
+ * 在代码中创建一个 Vechile 对象，您将可以访问整个 DJI OSDK API。
  */
 class Vehicle
 {
@@ -99,7 +95,7 @@ public:
     uint32_t ID;
     uint32_t reserved;
     uint32_t version;
-    uint8_t  iosID[32]; //! @note useless
+    uint8_t  iosID[32]; //! @note 没用
     char*    encKey;
   } ActivateData; // pack(1)
 #pragma pack()
@@ -123,7 +119,7 @@ public:
   MobileDevice*        mobileDevice;
   MissionManager*      missionManager;
   HardwareSync*        hardSync;
-  // Supported only on Matrice 100
+  // 仅在 Matrice 100 上受支持
   VirtualRC* virtualRC;
   PayloadDevice*       payloadDevice;
   CameraManager*       cameraManager;
@@ -133,13 +129,13 @@ public:
   AdvancedSensing* advancedSensing;
 #endif
 
-  ////// Control authorities //////
+  ////// 控制机构 //////
 
   /*! @brief
   *
-  *  Obtain the control authority of the api (non-blocking call)
+  *  获取 api 的控制权（非阻塞调用）
   *
-  *  @param callback callback function
+  *  @param callback callback 函数
   *  @param userData user data (void ptr)
   */
   void obtainCtrlAuthority(VehicleCallBack callback = 0, UserData userData = 0);
@@ -205,10 +201,10 @@ public:
 
   /**
    * @brief
-   * Send activation request to your flight controller
-   * to check if: \n a) your application registered in your developer
-   * account \n b) API Control enabled in the Assistant software\n\n
-   * Proceed to programming if activation successful.
+   * 向您的飞行控制器发送激活请求以检查是否满足下面两个条件：
+   * a) 您的应用程序在您的开发人员帐户中注册 
+   * b) 在调参软件中启用了 API 控制
+   * 如果激活成功，请继续编程。
    */
   void activate(ActivateData* data, VehicleCallBack callback = 0,
                 UserData userData = 0);

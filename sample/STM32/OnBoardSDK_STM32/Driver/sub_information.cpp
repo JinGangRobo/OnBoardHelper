@@ -20,7 +20,7 @@ Sub_50HZ_Information_Init();
 static bool
 Sub_1000HZ_Information_Init();
 
-// ¶©ÔÄN3·É¿ØĞÅÏ¢£¬¾ßÌå¶©ÔÄÆµÂÊ¿´DJI Assistant£¬¿ÉÒÔÍ¨¹ıÉÏÎ»»úÅäÖÃ¶©ÔÄĞÅÏ¢ÆµÂÊ
+// è®¢é˜…N3é£æ§ä¿¡æ¯ï¼Œå…·ä½“è®¢é˜…é¢‘ç‡çœ‹DJI Assistantï¼Œå¯ä»¥é€šè¿‡ä¸Šä½æœºé…ç½®è®¢é˜…ä¿¡æ¯é¢‘ç‡
 void
 Sub_50HZ_Information_Task(void)
 {

@@ -31,7 +31,7 @@
  *                                                                             *
  *          --------               --------                 --------           *
  *         |        |   USART3    |        |    USART6     |        |          *
- *         |   PC   | <---------> | stm32  |  <----------> |  M100  |          *
+ *         |   PC   | <---------> | stm32  |  <----------> |   A3   |          *
  *         |        | (USB-TTL)   |        |               |        |          *
  *         |        |             |        |               |        |          *
  *          --------               --------                 --------           *
@@ -43,7 +43,7 @@
 
 #include "main.h"
 
-/*-----------------------DJI_LIB VARIABLE-----------------------------*/
+/*-----------------------DJI_LIB 变量  -----------------------------*/
 using namespace DJI::OSDK;
 bool                   threadSupport = false;
 bool                   isFrame       = false;
@@ -66,11 +66,11 @@ main()
   printf("STM32F4 Board initialization finished!\r\n");
   while (1)
   {
-    // One time automatic activation
+    // 一次性自动激活
     if (runOnce)
     {
       runOnce = 0;
-      // Check USART communication
+      // 检查 USART 通信
       if (!v->protocolLayer->getDriver()->getDeviceStatus())
       {
         healthy = 0;
@@ -116,7 +116,7 @@ main()
         ACK::getErrorCodeMessage(ack, func);
       }*/
 
-      // Verify subscription
+      // 验证订阅
       auto ver = v->getFwVersion();
       if (v->getFwVersion() != Version::M100_31)
       {
