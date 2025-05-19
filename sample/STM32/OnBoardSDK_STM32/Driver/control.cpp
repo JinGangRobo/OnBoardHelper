@@ -1,16 +1,19 @@
 #include "control.h"
 #include "main.h"
 
-Pid_error     err_position_x;
-Pid_error     err_position_y;
-Pid_error     err_position_z;
-Pid_error     err_speed_x;
-Pid_error     err_speed_y;
-Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 45.0 };
-Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 45.0 };
-Pid_parameter Pid_position_z = { 0.020, 0, 0, 0, 10.0 };
-Pid_parameter Pid_speed_x    = { 0.12, 0, 0.05, 0, 60.0, 2.0 };
-Pid_parameter Pid_speed_y    = { 0.12, 0, 0.05, 0, 60.0, 2.0 };
+Pid_error err_position_x;
+Pid_error err_position_y;
+Pid_error err_position_z;
+Pid_error err_speed_x;
+Pid_error err_speed_y;
+
+// 悬停用PID 积分位置环 输出速度
+Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 0.1 };
+Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 0.1 };
+Pid_parameter Pid_position_z = { 0.020, 0, 0, 0, 0.1 };
+// 刹车用PID 光流速度环 输出速度
+Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 0.1 };
+Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 0.1 };
 
 // onboard sdk 发送控制飞机位置指令
 void
@@ -178,10 +181,10 @@ calculate_position(void)
   {
     frequency_50HZ = 0;
 
-    Flow.TAR_SPEED_X = Position_Type_PID(
-      &err_position_x, &Pid_position_x, Flow.DISTANCE_X, Flow.TAR_POSITION_X);
-    Flow.TAR_SPEED_Y = Position_Type_PID(
-      &err_position_y, &Pid_position_y, Flow.DISTANCE_Y, Flow.TAR_POSITION_Y);
+    Flow.TAR_SPEED_X =
+      Position_Type_PID(&err_position_x, &Pid_position_x, Flow.DISTANCE_X, 0);
+    Flow.TAR_SPEED_Y =
+      Position_Type_PID(&err_position_y, &Pid_position_y, Flow.DISTANCE_Y, 0);
     if (rc_data.throttle != 0)
     {
       // 改变高度的时候，可以把光流的参数改小点，等高度确定再恢复，因为飞机高度变化，会引起光流数据变化
@@ -219,8 +222,9 @@ calculate_position(void)
       tick = v->protocolLayer->getDriver()->getTimeStamp();
   }
   else
-    Flow.TAR_ANGLE_PITCH = Position_Type_PID(
-      &err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX2, Flow.TAR_SPEED_X);
+  {
+    Flow.TAR_ANGLE_PITCH = Flow.TAR_SPEED_X;
+  }
 
   if (last_rc_roll == true && rc_data.roll == 0)
   {
@@ -242,8 +246,9 @@ calculate_position(void)
       tick = v->protocolLayer->getDriver()->getTimeStamp();
   }
   else
-    Flow.TAR_ANGLE_ROLL = Position_Type_PID(
-      &err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY2, Flow.TAR_SPEED_Y);
+  {
+    Flow.TAR_ANGLE_ROLL = Flow.TAR_SPEED_Y;
+  }
 }
 
 // 通过灯是否闪烁判断此时飞控处于onboard
