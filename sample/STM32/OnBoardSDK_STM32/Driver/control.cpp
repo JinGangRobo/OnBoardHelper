@@ -9,8 +9,8 @@ Pid_error     err_speed_y;
 Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 45.0 };
 Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 45.0 };
 Pid_parameter Pid_position_z = { 0.020, 0, 0, 0, 10.0 };
-Pid_parameter Pid_speed_x    = { 0.12, 0, 0.05, 0, 60.0, 15.0 };
-Pid_parameter Pid_speed_y    = { 0.12, 0, 0.05, 0, 60.0, 15.0 };
+Pid_parameter Pid_speed_x    = { 0.12, 0, 0.05, 0, 60.0, 2.0 };
+Pid_parameter Pid_speed_y    = { 0.12, 0, 0.05, 0, 60.0, 2.0 };
 
 // onboard sdk 发送控制飞机位置指令
 void
@@ -19,6 +19,10 @@ control_task()
   static bool     sdk_mode         = 0;
   static uint64_t tick             = 0;
   static fp32     target_angle_yaw = 0.0f;
+
+  double world_vx = 0.0f;
+  double world_vy = 0.0f;
+
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
   if (rc_full.sbus.data[4] == 17 && sdk_mode == false)
@@ -53,7 +57,7 @@ control_task()
           CONTROL_TIMEOUT &&
         Flow.DETERMINED == false)
     {
-      Flow.TAR_ALT    = Flow.OF_ALT2;
+      Flow.TAR_ALT    = Flow.OF_ALT;
       Flow.DETERMINED = true;
     }
   }
@@ -65,33 +69,66 @@ control_task()
   {
 
     if (rc_data.throttle != 0)
-      v->control->attitudeAndVertPosCtrl(rc_data.roll / REMOTE_TO_ANGLE,
-                                         -rc_data.pitch / REMOTE_TO_ANGLE,
-                                         rc_data.yaw / REMOTE_TO_VEL,
-                                         rc_data.throttle / REMOTE_TO_VERTICAL);
+    {
+      convertToWorldFrame(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                          rc_data.roll / REMOTE_TO_CONTROL_VERT,
+                          yaw,
+                          world_vx,
+                          world_vy);
+      v->control->velocityAndYawRateCtrl(world_vx,
+                                         world_vy,
+                                         rc_data.throttle /
+                                           REMOTE_TO_CONTROL_VERT,
+                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+    }
     else
-      v->control->attitudeAndVertPosCtrl(rc_data.roll / REMOTE_TO_ANGLE,
-                                         -rc_data.pitch / REMOTE_TO_ANGLE,
-                                         rc_data.yaw / REMOTE_TO_VEL,
-                                         Flow.TAR_SPEED_Z);
+    {
+      convertToWorldFrame(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                          rc_data.roll / REMOTE_TO_CONTROL_VERT,
+                          yaw,
+                          world_vx,
+                          world_vy);
+      v->control->velocityAndYawRateCtrl(world_vx,
+                                         world_vy,
+                                         Flow.TAR_SPEED_Z,
+                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+    }
   }
   else if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==
            VehicleStatus::FlightStatus::IN_AIR)
   {
     // 注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
     if (rc_data.throttle != 0)
-      v->control->attitudeAndVertPosCtrl(-Flow.TAR_ANGLE_ROLL,
-                                         -Flow.TAR_ANGLE_PITCH,
-                                         rc_data.yaw / REMOTE_TO_VEL,
-                                         rc_data.throttle / REMOTE_TO_VERTICAL);
+    {
+      convertToWorldFrame(
+        Flow.TAR_ANGLE_PITCH, -Flow.TAR_ANGLE_ROLL, yaw, world_vx, world_vy);
+      v->control->velocityAndYawRateCtrl(world_vx,
+                                         world_vy,
+                                         rc_data.throttle /
+                                           REMOTE_TO_CONTROL_VERT,
+                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+    }
     else
-      v->control->attitudeAndVertPosCtrl(-Flow.TAR_ANGLE_ROLL,
-                                         -Flow.TAR_ANGLE_PITCH,
-                                         rc_data.yaw / REMOTE_TO_VEL,
-                                         Flow.TAR_SPEED_Z);
+    {
+      convertToWorldFrame(
+        Flow.TAR_ANGLE_PITCH, -Flow.TAR_ANGLE_ROLL, yaw, world_vx, world_vy);
+      v->control->velocityAndYawRateCtrl(world_vx,
+                                         world_vy,
+                                         Flow.TAR_SPEED_Z,
+                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+    }
   }
 }
 
+void
+convertToWorldFrame(double Vx, double Vy, double yaw, double& Vx2, double& Vy2)
+{
+  double cos_yaw = cos(yaw * (MATH_PI / 180));
+  double sin_yaw = sin(yaw * (MATH_PI / 180));
+
+  Vx2 = Vx * cos_yaw - Vy * sin_yaw;
+  Vy2 = Vx * sin_yaw + Vy * cos_yaw;
+}
 void
 calculate_position(void)
 {
