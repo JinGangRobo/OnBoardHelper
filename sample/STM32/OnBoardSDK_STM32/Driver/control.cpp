@@ -269,7 +269,8 @@ calculate_position(void)
 void
 control_mode()
 {
-  if (control_device.deviceStatus == 2 && rc_full.sbus.data[10] != 17)
+  if (control_device.deviceStatus == 2 &&
+      (rc_full.sbus.data[10] == 2031 || rc_full.sbus.data[10] == 1024))
   {
     buzzer_note(10, 0.8, 0, 0);
   }
