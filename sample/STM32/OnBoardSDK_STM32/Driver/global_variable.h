@@ -44,7 +44,7 @@ typedef double fp64;
 #define REMOTE_MODE 0 // 与上面同理，遥控模式是0
 #define CONTROL_TIMEOUT 400
 
-#define REMOTE_TO_CONTROL_VERT 10000.0f
+#define REMOTE_TO_CONTROL_VERT 20000.0f
 #define REMOTE_TO_CONTROL_YAW 8.0f
 
 #define REMOTE_TO_ANGLE                                                        \

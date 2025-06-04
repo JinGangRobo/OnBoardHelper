@@ -8,12 +8,12 @@ Pid_error err_speed_x;
 Pid_error err_speed_y;
 
 // 悬停用PID 积分位置环 输出速度
-Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 0.1 };
-Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 0.1 };
-Pid_parameter Pid_position_z = { 0.020, 0, 0, 0, 0.1 };
+Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 0.2 };
+Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 0.2 };
+Pid_parameter Pid_position_z = { 0.3, 0, 0, 0, 0.2 };
 // 刹车用PID 光流速度环 输出速度
-Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 0.1 };
-Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 0.1 };
+Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 0.3 };
+Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 0.3 };
 
 // onboard sdk 发送控制飞机位置指令
 void
