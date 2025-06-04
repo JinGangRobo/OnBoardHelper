@@ -365,6 +365,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>world_vy</ItemText>
         </Ww>
+        <Ww>
+          <count>43</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>rc_full</ItemText>
+        </Ww>
       </WatchWindow1>
       <Tracepoint>
         <THDelay>0</THDelay>

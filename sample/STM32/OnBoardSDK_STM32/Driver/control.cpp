@@ -28,17 +28,30 @@ control_task()
 
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
-  if (rc_full.sbus.data[4] == 17 && sdk_mode == false)
+  if ((rc_full.sbus.data[4] == 17 || rc_full.sbus.data[10] != 17) &&
+      sdk_mode == false)
   {
     sdk_mode = true;
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
-  else if (rc_full.sbus.data[4] == 2031 && sdk_mode == true)
+  else if ((rc_full.sbus.data[4] == 2031 && rc_full.sbus.data[10] == 17) &&
+           sdk_mode == true)
   {
     sdk_mode = false;
     v->releaseCtrlAuthority();
   }
+
+  // 紧急制动
+  if (rc_full.sbus.data[10] == 2031 || rc_full.sbus.data[10] == 1024)
+  {
+    v->control->killSwitch(Control::KillSwitch::ENABLE, 1);
+  }
+  else
+  {
+    v->control->killSwitch(Control::KillSwitch::DISABLE, 1);
+  }
+
   // 飞机没有起飞前把当前激光或者超声波高度数据记为目标高度(飞行过程中实际上靠飞机上的气压计，第三方测距只是防止飞机室内飞行)
   if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==
       VehicleStatus::FlightStatus::STOPED)
@@ -256,7 +269,11 @@ calculate_position(void)
 void
 control_mode()
 {
-  if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
+  if (control_device.deviceStatus == 2 && rc_full.sbus.data[10] != 17)
+  {
+    buzzer_note(10, 0.8, 0, 0);
+  }
+  else if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
   {
     // buzzer_on(800, 200);
     buzzer_note(3, 0.5, 0, 0);
