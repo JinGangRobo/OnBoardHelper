@@ -60,7 +60,7 @@ main()
   uint8_t runOnce = 1;
   SystickConfig();
   // 等待N3飞控启动成功，需要延时
-  delay_nms(2000);
+  delay_nms(22000);
   int healthy = 1;
   Underlying_initialization();
   printf("STM32F4 Board initialization finished!\r\n");
