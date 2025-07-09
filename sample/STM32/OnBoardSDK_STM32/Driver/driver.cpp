@@ -40,7 +40,7 @@ Loop_Task(void)
     tick[2] = v->protocolLayer->getDriver()->getTimeStamp();
   }
 
-  if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 1000) // 1HZ
+  if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 500) // 2HZ
   {
     control_mode();
     tick[3] = v->protocolLayer->getDriver()->getTimeStamp();

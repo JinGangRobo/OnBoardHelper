@@ -45,11 +45,11 @@ typedef double fp64;
 #define CONTROL_TIMEOUT 400
 
 #define REMOTE_TO_CONTROL_VERT 20000.0f
-#define REMOTE_TO_CONTROL_YAW 8.0f
+#define REMOTE_TO_CONTROL_YAW 80.0f
 
 #define REMOTE_TO_ANGLE                                                        \
-  10000.0f // LB2的遥感是-10000 - 10000 ， 把遥控控制飞机姿态角度限制在-10度 -
-           // 10度，建议角度限制小一点，比较稳定
+  800.0f // LB2的遥感是-10000 - 10000 ， 把遥控控制飞机姿态角度限制在-10度 -
+          // 10度，建议角度限制小一点，比较稳定
 #define REMOTE_TO_VEL                                                          \
   200.0f // YAW轴的控制是采用角速度，使用角度控制，有点迟钝，可以自己使用角度控制，在模拟器中试试效果，推荐使用角速度控制。
 #define REMOTE_TO_VERTICAL                                                     \

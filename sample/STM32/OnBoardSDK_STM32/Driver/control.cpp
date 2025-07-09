@@ -7,13 +7,14 @@ Pid_error err_position_z;
 Pid_error err_speed_x;
 Pid_error err_speed_y;
 
-// 悬停用PID 积分位置环 输出速度
-Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 40.0 };
-Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 40.0 };
-Pid_parameter Pid_position_z = { 0.3, 0, 0, 0, 20.0 };
-// 刹车用PID 光流速度环 输出速度
-Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 20.0 };
-Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 20.0 };
+// 悬停用PID
+// 积分位置环 输出速度
+Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 18.0 };
+Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 18.0 };
+Pid_parameter Pid_position_z = { 0.3, 0, 0, 0, 0.8 };
+// 光流速度环 输出角度
+Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 10.0 };
+Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 10.0 };
 
 ControlMode debug_control_status;
 int         debug_sdk_mode = 0;
@@ -93,18 +94,27 @@ control_task()
 
     if (rc_data.throttle != 0)
     {
-      v->control->attitudeAndVertPosCtrl(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                                         rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                                         yaw / REMOTE_TO_CONTROL_YAW,
-                                         rc_data.throttle /
-                                           REMOTE_TO_CONTROL_VERT);
+      Control::CtrlData ctrl_data(
+        Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
+          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+        rc_data.roll / REMOTE_TO_ANGLE,
+        -rc_data.pitch / REMOTE_TO_ANGLE,
+        rc_data.throttle / REMOTE_TO_CONTROL_VERT,
+        rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+
+      v->control->flightCtrl(ctrl_data);
     }
     else
     {
-      v->control->attitudeAndVertPosCtrl(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                                         rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                                         yaw / REMOTE_TO_CONTROL_YAW,
-                                         Flow.TAR_SPEED_Z);
+      Control::CtrlData ctrl_data(
+        Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
+          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+        rc_data.roll / REMOTE_TO_ANGLE,
+        -rc_data.pitch / REMOTE_TO_ANGLE,
+        Flow.TAR_SPEED_Z,
+        rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+
+      v->control->flightCtrl(ctrl_data);
     }
   }
   else if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==
@@ -113,18 +123,26 @@ control_task()
     // 注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
     if (rc_data.throttle != 0)
     {
-      v->control->attitudeAndVertPosCtrl(Flow.TAR_ANGLE_ROLL,
-                                         Flow.TAR_ANGLE_PITCH,
-                                         rc_data.throttle /
-                                           REMOTE_TO_CONTROL_VERT,
-                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+      Control::CtrlData ctrl_data(
+        Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
+          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+        Flow.TAR_ANGLE_ROLL,
+        -Flow.TAR_ANGLE_PITCH,
+        rc_data.throttle / REMOTE_TO_CONTROL_VERT,
+        rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+
+      v->control->flightCtrl(ctrl_data);
     }
     else
     {
-      v->control->attitudeAndVertPosCtrl(Flow.TAR_ANGLE_ROLL,
-                                         Flow.TAR_ANGLE_PITCH,
-                                         Flow.TAR_SPEED_Z,
-                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+      Control::CtrlData ctrl_data(
+        Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
+          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+        Flow.TAR_ANGLE_ROLL,
+        -Flow.TAR_ANGLE_PITCH,
+        Flow.TAR_SPEED_Z,
+        rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+      v->control->flightCtrl(ctrl_data);
     }
   }
 }
@@ -223,7 +241,8 @@ calculate_position(void)
   else
   {
     debug_control_status = ControlMode::SDK_PID_STABLING;
-    Flow.TAR_ANGLE_PITCH = Flow.TAR_SPEED_X;
+    Flow.TAR_ANGLE_PITCH = Position_Type_PID(
+      &err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX2, Flow.TAR_SPEED_X);
   }
 
   if (last_rc_roll == true && rc_data.roll == 0)
@@ -248,7 +267,8 @@ calculate_position(void)
   else
   {
     debug_control_status = ControlMode::SDK_PID_STABLING;
-    Flow.TAR_ANGLE_ROLL  = Flow.TAR_SPEED_Y;
+    Flow.TAR_ANGLE_ROLL  = Position_Type_PID(
+      &err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY2, Flow.TAR_SPEED_Y);
   }
 }
 
