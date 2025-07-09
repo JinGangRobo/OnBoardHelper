@@ -142,16 +142,18 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
           return;
         }
 
+        // 光流坐标系Y轴左侧为正方向, 而飞控坐标系Y轴右侧为正方向,
+        // 在此处反转符号以纠正
         if (data_buf[num - Length + 1] == 2 && data_buf[num - Length + 2] == 1)
         {
           Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
                                   data_buf[num - Length + 3]);
-          Flow.OF_DY2     = (int16_t)((data_buf[num - Length + 6] << 8) |
-                                  data_buf[num - Length + 5]);
+          Flow.OF_DY2     = (int16_t)(-((data_buf[num - Length + 6] << 8) |
+                                    data_buf[num - Length + 5]));
           Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 8] << 8) |
                                      data_buf[num - Length + 7]);
-          Flow.OF_DY2FIX  = (int16_t)((data_buf[num - Length + 10] << 8) |
-                                     data_buf[num - Length + 9]);
+          Flow.OF_DY2FIX  = (int16_t)(-((data_buf[num - Length + 10] << 8) |
+                                       data_buf[num - Length + 9]));
           Flow.OF_QUALITY = data_buf[num - Length + 15];
 
           flow_time =
