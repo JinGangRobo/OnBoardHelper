@@ -5,6 +5,47 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "无线DAP Debug",
+            "cwd": "${workspaceFolder}",
+            "executable": "build/DJI_LIB/OnBoardSDK_STM32.elf", // 含有调试信息的可执行文件的路径，可以是 keil 生成的 .axf 文件 或者 ARM-GNU-toolchain 生成的 .elf 文件
+            "request": "launch", // 启动类型，常用launch
+            "type": "cortex-debug", // 调试器类型不可动
+            "runToEntryPoint": "main",
+            "servertype": "openocd", // gdb server类型，常用为jlink，stlink，openocd等
+            /*
+            * OpenOCD 配置文件在安装目录的 scripts 目录下
+            * 其中：
+            * interface 目录里包含了所有受支持的 硬件调试器 对应的配置文件
+            * target 目录包含了所有受支持的 芯片系列 对应的配置文件
+            */
+            "configFiles": [    
+                "interface/cmsis-dap.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "gdbPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-objdump.exe",
+            "showDevDebugOutput": "raw",
+            "openOCDLaunchCommands": [
+                "init",
+                "reset init"
+            ],
+            "preLaunchCommands": [
+                "set mem inaccessible-by-default off",
+                "set confirm off",
+                "set remotetimeout 30"
+            ],
+            "postLaunchCommands": [
+                "monitor reset init"
+            ],
+            "swoConfig": {
+                "enabled": false
+            },
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 4
+            }
+        },
+        {
             "name": "STLink Debug",
             "cwd": "${workspaceFolder}",
             "executable": "build/DJI_LIB/OnBoardSDK_STM32.axf",
@@ -20,9 +61,20 @@
              * target 目录包含了所有受支持的 芯片系列 对应的配置文件
              */
             "configFiles": ["interface/stlink.cfg", "target/stm32f4x.cfg"],
+            "showDevDebugOutput": "raw",
+            "gdbPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-gdb.exe",
+            "objdumpPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-objdump.exe",
+            "openOCDLaunchCommands": [
+                "init",
+                "reset init"
+            ],
+            "preLaunchCommands": [
+                "set mem inaccessible-by-default off",
+                "set confirm off",
+                "set remotetimeout 30"
+            ],
             "liveWatch": {
-                "enabled": true,
-                "samplesPerSecond": 4
+                "enabled": false
             }
         }
     ]
