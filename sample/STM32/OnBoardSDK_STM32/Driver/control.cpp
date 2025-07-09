@@ -8,12 +8,15 @@ Pid_error err_speed_x;
 Pid_error err_speed_y;
 
 // 悬停用PID 积分位置环 输出速度
-Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 0.2 };
-Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 0.2 };
-Pid_parameter Pid_position_z = { 0.3, 0, 0, 0, 0.2 };
+Pid_parameter Pid_position_x = { 1.0, 0, 0, 0, 40.0 };
+Pid_parameter Pid_position_y = { 1.0, 0, 0, 0, 40.0 };
+Pid_parameter Pid_position_z = { 0.3, 0, 0, 0, 20.0 };
 // 刹车用PID 光流速度环 输出速度
-Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 0.3 };
-Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 0.3 };
+Pid_parameter Pid_speed_x = { 0.12, 0, 0.05, 0, 60.0, 20.0 };
+Pid_parameter Pid_speed_y = { 0.12, 0, 0.05, 0, 60.0, 20.0 };
+
+ControlMode debug_control_status;
+int         debug_sdk_mode = 0;
 
 // onboard sdk 发送控制飞机位置指令
 void
@@ -23,33 +26,36 @@ control_task()
   static uint64_t tick             = 0;
   static fp32     target_angle_yaw = 0.0f;
 
-  double world_vx = 0.0f;
-  double world_vy = 0.0f;
+  ACK::ErrorCode err_kill_switch;
 
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
   if ((rc_full.sbus.data[4] == 17 || rc_full.sbus.data[10] != 17) &&
       sdk_mode == false)
   {
-    sdk_mode = true;
+    sdk_mode       = true;
+    debug_sdk_mode = 1;
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
   else if ((rc_full.sbus.data[4] == 2031 && rc_full.sbus.data[10] == 17) &&
            sdk_mode == true)
   {
-    sdk_mode = false;
+    sdk_mode       = false;
+    debug_sdk_mode = 0;
     v->releaseCtrlAuthority();
+
+    debug_control_status = ControlMode::RC_CONTROL;
   }
 
   // 紧急制动
   if (rc_full.sbus.data[10] == 2031 || rc_full.sbus.data[10] == 1024)
   {
-    v->control->killSwitch(Control::KillSwitch::ENABLE, 1);
+    err_kill_switch = v->control->killSwitch(Control::KillSwitch::ENABLE, 1);
   }
   else
   {
-    v->control->killSwitch(Control::KillSwitch::DISABLE, 1);
+    err_kill_switch = v->control->killSwitch(Control::KillSwitch::DISABLE, 1);
   }
 
   // 飞机没有起飞前把当前激光或者超声波高度数据记为目标高度(飞行过程中实际上靠飞机上的气压计，第三方测距只是防止飞机室内飞行)
@@ -83,31 +89,22 @@ control_task()
       v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==
         VehicleStatus::FlightStatus::IN_AIR)
   {
+    debug_control_status = ControlMode::SDK_RC_PROXY;
 
     if (rc_data.throttle != 0)
     {
-      convertToWorldFrame(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                          rc_data.roll / REMOTE_TO_CONTROL_VERT,
-                          yaw,
-                          world_vx,
-                          world_vy);
-      v->control->velocityAndYawRateCtrl(world_vx,
-                                         world_vy,
+      v->control->attitudeAndVertPosCtrl(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                                         rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                                         yaw / REMOTE_TO_CONTROL_YAW,
                                          rc_data.throttle /
-                                           REMOTE_TO_CONTROL_VERT,
-                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+                                           REMOTE_TO_CONTROL_VERT);
     }
     else
     {
-      convertToWorldFrame(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
-                          rc_data.roll / REMOTE_TO_CONTROL_VERT,
-                          yaw,
-                          world_vx,
-                          world_vy);
-      v->control->velocityAndYawRateCtrl(world_vx,
-                                         world_vy,
-                                         Flow.TAR_SPEED_Z,
-                                         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
+      v->control->attitudeAndVertPosCtrl(rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                                         rc_data.pitch / REMOTE_TO_CONTROL_VERT,
+                                         yaw / REMOTE_TO_CONTROL_YAW,
+                                         Flow.TAR_SPEED_Z);
     }
   }
   else if (v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>() ==
@@ -116,35 +113,22 @@ control_task()
     // 注意光流最终输出的角度要限制好幅度	包括api其他的角度控制。
     if (rc_data.throttle != 0)
     {
-      convertToWorldFrame(
-        Flow.TAR_ANGLE_PITCH, -Flow.TAR_ANGLE_ROLL, yaw, world_vx, world_vy);
-      v->control->velocityAndYawRateCtrl(world_vx,
-                                         world_vy,
+      v->control->attitudeAndVertPosCtrl(Flow.TAR_ANGLE_ROLL,
+                                         Flow.TAR_ANGLE_PITCH,
                                          rc_data.throttle /
                                            REMOTE_TO_CONTROL_VERT,
                                          rc_data.yaw / REMOTE_TO_CONTROL_YAW);
     }
     else
     {
-      convertToWorldFrame(
-        Flow.TAR_ANGLE_PITCH, -Flow.TAR_ANGLE_ROLL, yaw, world_vx, world_vy);
-      v->control->velocityAndYawRateCtrl(world_vx,
-                                         world_vy,
+      v->control->attitudeAndVertPosCtrl(Flow.TAR_ANGLE_ROLL,
+                                         Flow.TAR_ANGLE_PITCH,
                                          Flow.TAR_SPEED_Z,
                                          rc_data.yaw / REMOTE_TO_CONTROL_YAW);
     }
   }
 }
 
-void
-convertToWorldFrame(double Vx, double Vy, double yaw, double& Vx2, double& Vy2)
-{
-  double cos_yaw = cos(yaw * (MATH_PI / 180));
-  double sin_yaw = sin(yaw * (MATH_PI / 180));
-
-  Vx2 = Vx * cos_yaw - Vy * sin_yaw;
-  Vy2 = Vx * sin_yaw + Vy * cos_yaw;
-}
 void
 calculate_position(void)
 {
@@ -217,6 +201,8 @@ calculate_position(void)
         */
   if (last_rc_pitch == true && rc_data.pitch == 0)
   {
+    debug_control_status = ControlMode::SDK_PID_BREAKING;
+
     static uint64_t tick = 0;
 
     Flow.TAR_ANGLE_PITCH =
@@ -236,6 +222,7 @@ calculate_position(void)
   }
   else
   {
+    debug_control_status = ControlMode::SDK_PID_STABLING;
     Flow.TAR_ANGLE_PITCH = Flow.TAR_SPEED_X;
   }
 
@@ -260,7 +247,8 @@ calculate_position(void)
   }
   else
   {
-    Flow.TAR_ANGLE_ROLL = Flow.TAR_SPEED_Y;
+    debug_control_status = ControlMode::SDK_PID_STABLING;
+    Flow.TAR_ANGLE_ROLL  = Flow.TAR_SPEED_Y;
   }
 }
 
