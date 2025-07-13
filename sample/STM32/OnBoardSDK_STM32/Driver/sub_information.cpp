@@ -4,8 +4,10 @@
 static uint8_t                                               pkgIndex;
 static uint8_t                                               pkgIndex1;
 fp32                                                         pitch, roll, yaw;
+int                                                          battary_votage;
 Telemetry::TypeMap<Telemetry::TOPIC_RC>::type                rc_data;
 Telemetry::TypeMap<Telemetry::TOPIC_RC_FULL_RAW_DATA>::type  rc_full;
+Telemetry::TypeMap<Telemetry::TOPIC_BATTERY_INFO>::type      battery_info;
 Telemetry::TypeMap<Telemetry::TOPIC_QUATERNION>::type        quaternion;
 Telemetry::TypeMap<Telemetry::TOPIC_STATUS_FLIGHT>::type     status_flight;
 Telemetry::TypeMap<Telemetry::TOPIC_HEIGHT_FUSION>::type     height_fusion;
@@ -20,7 +22,7 @@ Sub_50HZ_Information_Init();
 static bool
 Sub_1000HZ_Information_Init();
 
-// è®¢é˜…N3é£žæŽ§ä¿¡æ¯ï¼Œå…·ä½“è®¢é˜…é¢‘çŽ‡çœ‹DJI Assistantï¼Œå¯ä»¥é€šè¿‡ä¸Šä½æœºé…ç½®è®¢é˜…ä¿¡æ¯é¢‘çŽ‡
+// ¶©ÔÄN3·É¿ØÐÅÏ¢£¬¾ßÌå¶©ÔÄÆµÂÊ¿´DJI Assistant£¬¿ÉÒÔÍ¨¹ýÉÏÎ»»úÅäÖÃ¶©ÔÄÐÅÏ¢ÆµÂÊ
 void
 Sub_50HZ_Information_Task(void)
 {
@@ -46,6 +48,9 @@ Sub_50HZ_Information_Task(void)
   quaternion     = v->subscribe->getValue<Telemetry::TOPIC_QUATERNION>();
   status_flight  = v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();
   control_device = v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();
+
+  battery_info   = v->subscribe->getValue<Telemetry::TOPIC_BATTERY_INFO>();
+  battary_votage = battery_info.voltage;
 
   rc_deadline_limit(rc_data.throttle, rc_data.throttle, RC_DEAD);
   rc_deadline_limit(rc_data.pitch, rc_data.pitch, RC_DEAD);
@@ -92,7 +97,8 @@ Sub_50HZ_Information_Init()
       Telemetry::TOPIC_ALTITUDE_FUSIONED,
       Telemetry::TOPIC_QUATERNION,
       Telemetry::TOPIC_STATUS_FLIGHT,
-      Telemetry::TOPIC_CONTROL_DEVICE
+      Telemetry::TOPIC_CONTROL_DEVICE,
+      Telemetry::TOPIC_BATTERY_INFO,
     };
     int  numTopic        = sizeof(topicList50Hz) / sizeof(topicList50Hz[0]);
     bool enableTimestamp = false;
