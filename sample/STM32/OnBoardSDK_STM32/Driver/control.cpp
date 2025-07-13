@@ -11,7 +11,7 @@ Pid_error err_speed_y;
 // 积分位置环 输出速度
 Pid_parameter Pid_position_x = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
 Pid_parameter Pid_position_y = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
-Pid_parameter Pid_position_z = { 0.02, 0.001, 0.02, 1, 1, 1.0 };
+Pid_parameter Pid_position_z = { 0.02, 0.001, 0.02, 1, 1, 0.0001 };
 // 光流速度环 输出角度
 Pid_parameter Pid_speed_x = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
 Pid_parameter Pid_speed_y = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
@@ -96,7 +96,8 @@ control_task()
     {
       Control::CtrlData ctrl_data(
         Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
-          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+          Control::YAW_RATE | Control::HORIZONTAL_BODY |
+          Control::STABLE_DISABLE,
         rc_data.roll / REMOTE_TO_ANGLE,
         -rc_data.pitch / REMOTE_TO_ANGLE,
         rc_data.throttle / REMOTE_TO_CONTROL_VERT,
@@ -108,7 +109,8 @@ control_task()
     {
       Control::CtrlData ctrl_data(
         Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
-          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+          Control::YAW_RATE | Control::HORIZONTAL_BODY |
+          Control::STABLE_DISABLE,
         rc_data.roll / REMOTE_TO_ANGLE,
         -rc_data.pitch / REMOTE_TO_ANGLE,
         Flow.TAR_SPEED_Z,
@@ -125,7 +127,8 @@ control_task()
     {
       Control::CtrlData ctrl_data(
         Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
-          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+          Control::YAW_RATE | Control::HORIZONTAL_BODY |
+          Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
         -Flow.TAR_ANGLE_PITCH,
         rc_data.throttle / REMOTE_TO_CONTROL_VERT,
@@ -137,7 +140,8 @@ control_task()
     {
       Control::CtrlData ctrl_data(
         Control::HORIZONTAL_ANGLE | Control::VERTICAL_VELOCITY |
-          Control::YAW_RATE | Control::HORIZONTAL_BODY | Control::STABLE_ENABLE,
+          Control::YAW_RATE | Control::HORIZONTAL_BODY |
+          Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
         -Flow.TAR_ANGLE_PITCH,
         Flow.TAR_SPEED_Z,
