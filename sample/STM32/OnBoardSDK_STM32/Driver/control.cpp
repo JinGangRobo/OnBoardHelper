@@ -9,9 +9,9 @@ Pid_error err_speed_y;
 
 // 悬停用PID
 // 积分位置环 输出速度
-Pid_parameter Pid_position_x = { 0.1, 0.001, 0.02, 2, 20, 18.0 };
-Pid_parameter Pid_position_y = { 0.1, 0.001, 0.02, 2, 20, 18.0 };
-Pid_parameter Pid_position_z = { 0.1, 0.001, 0.02, 1, 1, 0.1 };
+Pid_parameter Pid_position_x = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
+Pid_parameter Pid_position_y = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
+Pid_parameter Pid_position_z = { 0.02, 0.001, 0.02, 1, 1, 1.0 };
 // 光流速度环 输出角度
 Pid_parameter Pid_speed_x = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
 Pid_parameter Pid_speed_y = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
