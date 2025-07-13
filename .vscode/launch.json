@@ -22,8 +22,8 @@
                 "interface/cmsis-dap.cfg",
                 "target/stm32f4x.cfg"
             ],
-            "gdbPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-gdb.exe",
-            "objdumpPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-objdump.exe",
+            // "gdbPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-gdb.exe",
+            // "objdumpPath": "D:\\Tools\\Arm GNU Toolchain arm-none-eabi\\14.2 rel1\\bin\\arm-none-eabi-objdump.exe",
             "showDevDebugOutput": "raw",
             "openOCDLaunchCommands": [
                 "init",
