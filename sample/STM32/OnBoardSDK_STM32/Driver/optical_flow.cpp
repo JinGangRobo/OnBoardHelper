@@ -142,29 +142,60 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
           return;
         }
 
+        int data_source = 1;
+
         // 光流坐标系Y轴左侧为正方向, 而飞控坐标系Y轴右侧为正方向,
         // 在此处反转符号以纠正
-        if (data_buf[num - Length + 1] == 2 && data_buf[num - Length + 2] == 1)
+        if (data_buf[num - Length + 2] == 1 &&
+            data_buf[num - Length + 1] == data_source)
         {
-          Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
-                                  data_buf[num - Length + 3]);
-          Flow.OF_DY2     = (int16_t)(-((data_buf[num - Length + 6] << 8) |
-                                    data_buf[num - Length + 5]));
-          Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 8] << 8) |
-                                     data_buf[num - Length + 7]);
-          Flow.OF_DY2FIX  = (int16_t)(-((data_buf[num - Length + 10] << 8) |
-                                       data_buf[num - Length + 9]));
-          Flow.OF_QUALITY = data_buf[num - Length + 15];
+          if (data_buf[num - Length + 1] == 2)
+          {
+            Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
+                                    data_buf[num - Length + 3]);
+            Flow.OF_DY2     = (int16_t)(-((data_buf[num - Length + 6] << 8) |
+                                      data_buf[num - Length + 5]));
+            Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 8] << 8) |
+                                       data_buf[num - Length + 7]);
+            Flow.OF_DY2FIX  = (int16_t)(-((data_buf[num - Length + 10] << 8) |
+                                         data_buf[num - Length + 9]));
+            Flow.OF_QUALITY = data_buf[num - Length + 15];
 
-          flow_time =
-            (v->protocolLayer->getDriver()->getTimeStamp() - last_time) *
-            0.001f;
-          last_time = v->protocolLayer->getDriver()->getTimeStamp();
-          Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
-          Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
-          Length -= _data_len + 2;
-          receiver_flow_flag = OFS_HEADER;
-          break;
+            flow_time =
+              (v->protocolLayer->getDriver()->getTimeStamp() - last_time) *
+              0.001f;
+            last_time = v->protocolLayer->getDriver()->getTimeStamp();
+            Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
+            Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
+            Length -= _data_len + 2;
+            receiver_flow_flag = OFS_HEADER;
+            break;
+          }
+          else if (data_buf[num - Length + 1] == 1)
+          {
+            Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
+                                    data_buf[num - Length + 3]);
+            Flow.OF_DY2     = (int16_t)(-((data_buf[num - Length + 6] << 8) |
+                                      data_buf[num - Length + 5]));
+            Flow.OF_DX2FIX  = Flow.OF_DX2;
+            Flow.OF_DY2FIX  = Flow.OF_DY2;
+            Flow.OF_QUALITY = data_buf[num - Length + 7];
+
+            flow_time =
+              (v->protocolLayer->getDriver()->getTimeStamp() - last_time) *
+              0.001f;
+            last_time = v->protocolLayer->getDriver()->getTimeStamp();
+            Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
+            Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
+            Length -= _data_len + 2;
+            receiver_flow_flag = OFS_HEADER;
+            break;
+          }
+          else
+          {
+            receiver_flow_flag = OFS_HEADER;
+            Length             = 0;
+          }
         }
         else
         {

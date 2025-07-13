@@ -9,15 +9,19 @@ Pid_error err_speed_y;
 
 // 悬停用PID
 // 积分位置环 输出速度
-Pid_parameter Pid_position_x = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
-Pid_parameter Pid_position_y = { 0.5, 0.001, 0.02, 2, 20, 18.0 };
-Pid_parameter Pid_position_z = { 0.02, 0.001, 0.02, 1, 1, 0.0001 };
+Pid_parameter Pid_position_x = { 0.5, 0.0, 0.0, 2, 20, 18.0 };
+Pid_parameter Pid_position_y = { 0.5, 0.0, 0.0, 2, 20, 18.0 };
+
 // 光流速度环 输出角度
-Pid_parameter Pid_speed_x = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
-Pid_parameter Pid_speed_y = { 0.1, 0.002, 0.06, 2, 60.0, 16.0 };
+Pid_parameter Pid_speed_x = { 0.1, 0.0, 0.0, 2, 60.0, 16.0 };
+Pid_parameter Pid_speed_y = { 0.1, 0.0, 0.0, 2, 60.0, 16.0 };
+
+// 高度环
+Pid_parameter Pid_position_z = { 0.02, 0.0, 0.0, 1, 20, 1.0 };
 
 ControlMode debug_control_status;
 int         debug_sdk_mode = 0;
+int         alt_pid_err    = 0;
 
 // onboard sdk 发送控制飞机位置指令
 void
@@ -130,7 +134,7 @@ control_task()
           Control::YAW_RATE | Control::HORIZONTAL_BODY |
           Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
-        -Flow.TAR_ANGLE_PITCH,
+        Flow.TAR_ANGLE_PITCH,
         rc_data.throttle / REMOTE_TO_CONTROL_VERT,
         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
 
@@ -143,7 +147,7 @@ control_task()
           Control::YAW_RATE | Control::HORIZONTAL_BODY |
           Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
-        -Flow.TAR_ANGLE_PITCH,
+        Flow.TAR_ANGLE_PITCH,
         Flow.TAR_SPEED_Z,
         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
       v->control->flightCtrl(ctrl_data);
@@ -215,6 +219,7 @@ calculate_position(void)
     {
       Flow.TAR_SPEED_Z = Position_Type_PID(
         &err_position_z, &Pid_position_z, Flow.OF_ALT, Flow.TAR_ALT);
+      alt_pid_err = err_position_z.LastError;
     }
   }
   /* 方向杆回中的时候，此时用光流的数据进行刹车并且悬停
@@ -229,7 +234,7 @@ calculate_position(void)
 
     Flow.TAR_ANGLE_PITCH =
       Position_Type_PID(&err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX2, 0);
-    if (Flow.OF_DX2 < 30 && Flow.OF_DX2 > -30)
+    if (Flow.OF_DX2 < 30 && Flow.OF_DX2 > -30 || 1)
     {
       if (v->protocolLayer->getDriver()->getTimeStamp() - tick >
           CONTROL_TIMEOUT / 4)
@@ -255,7 +260,7 @@ calculate_position(void)
 
     Flow.TAR_ANGLE_ROLL =
       Position_Type_PID(&err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY2, 0);
-    if (Flow.OF_DY2 < 30 && Flow.OF_DY2 > -30)
+    if (Flow.OF_DY2 < 30 && Flow.OF_DY2 > -30 || 1)
     {
       if (v->protocolLayer->getDriver()->getTimeStamp() - tick >
           CONTROL_TIMEOUT / 4)
