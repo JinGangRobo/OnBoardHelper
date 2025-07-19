@@ -20,14 +20,13 @@ Pid_parameter Pid_speed_y = { 0.1, 0.0, 0.0, 2, 60.0, 16.0 };
 Pid_parameter Pid_position_z = { 0.02, 0.0, 0.0, 1, 20, 1.0 };
 
 ControlMode debug_control_status;
-int         debug_sdk_mode = 0;
-int         alt_pid_err    = 0;
+bool        sdk_mode    = 0;
+int         alt_pid_err = 0;
 
 // onboard sdk 发送控制飞机位置指令
 void
 control_task()
 {
-  static bool     sdk_mode         = 0;
   static uint64_t tick             = 0;
   static fp32     target_angle_yaw = 0.0f;
 
@@ -40,8 +39,7 @@ control_task()
        control_device.deviceStatus != 2 && control_device.flightStatus != 1) &&
       (rc_full.sbus.data[6] == 17))
   {
-    sdk_mode       = true;
-    debug_sdk_mode = 1;
+    sdk_mode = true;
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
@@ -49,8 +47,7 @@ control_task()
            (sdk_mode == true || control_device.deviceStatus == 2 &&
                                   control_device.flightStatus == 1))
   {
-    sdk_mode       = false;
-    debug_sdk_mode = 0;
+    sdk_mode = false;
     v->releaseCtrlAuthority();
 
     debug_control_status = ControlMode::RC_CONTROL;
@@ -137,7 +134,7 @@ control_task()
           Control::YAW_RATE | Control::HORIZONTAL_BODY |
           Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
-        Flow.TAR_ANGLE_PITCH,
+        -Flow.TAR_ANGLE_PITCH,
         rc_data.throttle / REMOTE_TO_CONTROL_VERT,
         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
 
@@ -150,7 +147,7 @@ control_task()
           Control::YAW_RATE | Control::HORIZONTAL_BODY |
           Control::STABLE_DISABLE,
         Flow.TAR_ANGLE_ROLL,
-        Flow.TAR_ANGLE_PITCH,
+        -Flow.TAR_ANGLE_PITCH,
         Flow.TAR_SPEED_Z,
         rc_data.yaw / REMOTE_TO_CONTROL_YAW);
       v->control->flightCtrl(ctrl_data);
@@ -200,6 +197,22 @@ calculate_position(void)
   }
   else
     tick = v->protocolLayer->getDriver()->getTimeStamp();
+
+  if (!sdk_mode)
+  {
+    err_position_x       = { 0, 0, 0, 0 };
+    err_position_y       = { 0, 0, 0, 0 };
+    err_position_z       = { 0, 0, 0, 0 };
+    err_speed_x          = { 0, 0, 0, 0 };
+    err_speed_y          = { 0, 0, 0, 0 };
+    Flow.TAR_SPEED_X     = 0;
+    Flow.TAR_SPEED_Y     = 0;
+    Flow.TAR_SPEED_Z     = 0;
+    Flow.TAR_ANGLE_PITCH = 0;
+    Flow.TAR_ANGLE_ROLL  = 0;
+
+    return; // skip pid calculation if not in sdk mode
+  }
 
   // 高度环，水平位置环采用50HZ执行频率，水平位置的速度环使用100HZ
   frequency_50HZ++;
