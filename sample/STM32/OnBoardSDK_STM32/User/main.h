@@ -62,7 +62,7 @@
 #include "time.h"
 
 extern Vehicle* v;
-extern double  flow_time;
+extern double   flow_time;
 extern uint32_t tick; // tick is the time stamp,which record how many ms since u
                       // initialize the system.
 // warnning: after 49 days of non-reset running, tick will RESET to ZERO.
@@ -83,7 +83,7 @@ extern DJI::OSDK::ACK::ErrorCode
                                                                    waitForACK();
 extern Telemetry::TypeMap<Telemetry::TOPIC_RC>::type               rc_data;
 extern Telemetry::TypeMap<Telemetry::TOPIC_RC_FULL_RAW_DATA>::type rc_full;
-extern Telemetry::TypeMap<Telemetry::TOPIC_ACCELERATION_BODY>::type accel_body;
+extern Telemetry::TypeMap<Telemetry::TOPIC_ACCELERATION_BODY>::type accel_data;
 extern Telemetry::TypeMap<Telemetry::TOPIC_QUATERNION>::type        quat;
 extern Telemetry::TypeMap<Telemetry::TOPIC_HEIGHT_FUSION>::type height_fusion;
 extern Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_FUSIONED>::type

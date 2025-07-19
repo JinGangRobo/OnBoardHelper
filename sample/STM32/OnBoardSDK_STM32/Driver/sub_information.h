@@ -4,7 +4,6 @@
 #include "global_variable.h"
 
 extern void Sub_50HZ_Information_Task();
-extern void Sub_1000HZ_Information_Task();
 
 
 #endif

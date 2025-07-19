@@ -13,14 +13,11 @@ Telemetry::TypeMap<Telemetry::TOPIC_STATUS_FLIGHT>::type     status_flight;
 Telemetry::TypeMap<Telemetry::TOPIC_HEIGHT_FUSION>::type     height_fusion;
 Telemetry::TypeMap<Telemetry::TOPIC_ACCELERATION_BODY>::type accel_body;
 Telemetry::TypeMap<Telemetry::TOPIC_CONTROL_DEVICE>::type    control_device;
-Telemetry::TypeMap<Telemetry::TOPIC_HEIGHT_HOMEPOINT>::type  height_homepoint;
 Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_FUSIONED>::type altitude_fusioned;
 Telemetry::TypeMap<Telemetry::TOPIC_ALTITUDE_BAROMETER>::type
   altitude_barometer;
 static bool
 Sub_50HZ_Information_Init();
-static bool
-Sub_1000HZ_Information_Init();
 
 // 订阅N3飞控信息，具体订阅频率看DJI Assistant，可以通过上位机配置订阅信息频率
 void
@@ -61,26 +58,6 @@ Sub_50HZ_Information_Task(void)
   roll  = toEulerAngle((static_cast<void*>(&quaternion))).y * 57.3f;
 }
 
-void
-Sub_1000HZ_Information_Task(void)
-{
-  static bool init_ready = false;
-  static bool init_flag  = false;
-
-  if (init_flag == false)
-  {
-    init_ready = Sub_1000HZ_Information_Init();
-    init_flag  = true;
-  }
-
-  if (init_ready != false)
-    //! Start listening to subscribed packages
-    v->subscribe->startPackage(pkgIndex1);
-
-  control_device = v->subscribe->getValue<Telemetry::TOPIC_CONTROL_DEVICE>();
-  status_flight  = v->subscribe->getValue<Telemetry::TOPIC_STATUS_FLIGHT>();
-}
-
 static bool
 Sub_50HZ_Information_Init()
 {
@@ -105,29 +82,6 @@ Sub_50HZ_Information_Init()
 
     bool pkgStatus = v->subscribe->initPackageFromTopicList(
       pkgIndex, numTopic, topicList50Hz, enableTimestamp, freq);
-    if (!(pkgStatus))
-    {
-      return pkgStatus;
-    }
-  }
-}
-
-static bool
-Sub_1000HZ_Information_Init()
-{
-  if (v->getFwVersion() != Version::M100_31)
-  {
-    // Telemetry: Subscribe to flight status and mode at freq 10 Hz
-    pkgIndex                               = 0;
-    int                  freq              = 10;
-    Telemetry::TopicName topicList1000Hz[] = {
-      Telemetry::TOPIC_STATUS_FLIGHT, Telemetry::TOPIC_CONTROL_DEVICE
-    };
-    int  numTopic        = sizeof(topicList1000Hz) / sizeof(topicList1000Hz[0]);
-    bool enableTimestamp = false;
-
-    bool pkgStatus = v->subscribe->initPackageFromTopicList(
-      pkgIndex1, numTopic, topicList1000Hz, enableTimestamp, freq);
     if (!(pkgStatus))
     {
       return pkgStatus;
