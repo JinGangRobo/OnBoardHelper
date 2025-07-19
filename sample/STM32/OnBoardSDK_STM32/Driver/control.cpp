@@ -297,7 +297,12 @@ control_mode()
   else if (control_device.deviceStatus == 2 && control_device.flightStatus == 1)
   {
     // buzzer_on(800, 200);
-    buzzer_note(3, 0.5, 0, 0);
+    buzzer_note(3, 0.8, 0, 0);
+  }
+  else if (rc_full.sbus.data[6] != 17 &&
+           (rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2031))
+  {
+    buzzer_note(400, 1, 0, 0); // idiot warning
   }
   else
   {
