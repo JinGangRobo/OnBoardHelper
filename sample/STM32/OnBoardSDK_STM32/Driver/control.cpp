@@ -35,16 +35,19 @@ control_task()
 
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
-  if ((rc_full.sbus.data[4] == 17 || rc_full.sbus.data[10] != 17) &&
-      sdk_mode == false)
+  if ((rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2031) &&
+      (sdk_mode == false ||
+       control_device.deviceStatus != 2 && control_device.flightStatus != 1) &&
+      (rc_full.sbus.data[6] == 17))
   {
     sdk_mode       = true;
     debug_sdk_mode = 1;
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
-  else if ((rc_full.sbus.data[4] == 2031 && rc_full.sbus.data[10] == 17) &&
-           sdk_mode == true)
+  else if ((rc_full.sbus.data[7] != 17 && rc_full.sbus.data[9] == 2031) &&
+           (sdk_mode == true || control_device.deviceStatus == 2 &&
+                                  control_device.flightStatus == 1))
   {
     sdk_mode       = false;
     debug_sdk_mode = 0;
@@ -54,7 +57,7 @@ control_task()
   }
 
   // 紧急制动
-  if (rc_full.sbus.data[10] == 2031 || rc_full.sbus.data[10] == 1024)
+  if (rc_full.sbus.data[9] == 17 || rc_full.sbus.data[9] == 1024)
   {
     err_kill_switch = v->control->killSwitch(Control::KillSwitch::ENABLE, 1);
   }
@@ -287,7 +290,7 @@ void
 control_mode()
 {
   if (control_device.deviceStatus == 2 &&
-      (rc_full.sbus.data[10] == 2031 || rc_full.sbus.data[10] == 1024))
+      (rc_full.sbus.data[9] == 17 || rc_full.sbus.data[9] == 1024))
   {
     buzzer_note(10, 0.8, 0, 0);
   }
@@ -298,8 +301,6 @@ control_mode()
   }
   else
   {
-    // 判断飞机的状态，一定要注意不在sdk模式要释放控制权，防止自己写的东西出问题，与N3飞控通讯失败，没释放控制权会导致飞机按照你最后发的指令一直执行，导致后面其他不可描述的事情发生
-    v->releaseCtrlAuthority();
     buzzer_off();
   }
 }
