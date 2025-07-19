@@ -34,7 +34,7 @@ control_task()
 
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
-  if ((rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2031) &&
+  if ((rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2030) &&
       (sdk_mode == false ||
        control_device.deviceStatus != 2 && control_device.flightStatus != 1) &&
       (rc_full.sbus.data[6] == 17))
@@ -43,7 +43,7 @@ control_task()
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
-  else if ((rc_full.sbus.data[7] != 17 && rc_full.sbus.data[9] == 2031) &&
+  else if ((rc_full.sbus.data[7] != 17 && rc_full.sbus.data[9] == 2030) &&
            (sdk_mode == true || control_device.deviceStatus == 2 &&
                                   control_device.flightStatus == 1))
   {
@@ -313,7 +313,7 @@ control_mode()
     buzzer_note(3, 0.8, 0, 0);
   }
   else if (rc_full.sbus.data[6] != 17 &&
-           (rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2031))
+           (rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2030))
   {
     buzzer_note(400, 1, 0, 0); // idiot warning
   }
