@@ -59,9 +59,8 @@ main()
 
   uint8_t runOnce = 1;
   SystickConfig();
-  // 等待N3飞控启动成功，需要延时
+  // wait for A3 init
   delay_nms(10000);
-  int healthy = 1;
   Underlying_initialization();
   printf("STM32F4 Board initialization finished!\r\n");
   while (1)
@@ -73,7 +72,6 @@ main()
       // 检查 USART 通信
       if (!v->protocolLayer->getDriver()->getDeviceStatus())
       {
-        healthy = 0;
         buzzer_note(2200, 0.5, 200, 0);
         printf("USART communication is not working.\r\n");
         delete (v);
@@ -101,7 +99,6 @@ main()
       if (v->getFwVersion() > 0 && v->getFwVersion() < extendedVersionBase &&
           v->getFwVersion() != Version::M100_31)
       {
-        healthy = 0;
         printf("Upgrade firmware using Assistant software!\n");
         delete (v);
         return -1;
