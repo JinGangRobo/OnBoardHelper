@@ -144,7 +144,7 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
           return;
         }
 
-        int data_source = 1;
+        int data_source = 2;
 
         // 光流坐标系Y轴左侧为正方向, 而飞控坐标系Y轴右侧为正方向,
         // 在此处反转符号以纠正
@@ -153,14 +153,31 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
         {
           if (data_buf[num - Length + 1] == 2)
           {
-            Flow.OF_DX2     = (int16_t)((data_buf[num - Length + 4] << 8) |
+            Flow.OF_DX2    = (int16_t)((data_buf[num - Length + 4] << 8) |
                                     data_buf[num - Length + 3]);
-            Flow.OF_DY2     = (int16_t)(-((data_buf[num - Length + 6] << 8) |
+            Flow.OF_DY2    = (int16_t)(-((data_buf[num - Length + 6] << 8) |
                                       data_buf[num - Length + 5]));
-            Flow.OF_DX2FIX  = (int16_t)((data_buf[num - Length + 8] << 8) |
+            Flow.OF_DX2FIX = (int16_t)((data_buf[num - Length + 8] << 8) |
                                        data_buf[num - Length + 7]);
-            Flow.OF_DY2FIX  = (int16_t)(-((data_buf[num - Length + 10] << 8) |
+            Flow.OF_DY2FIX = (int16_t)(-((data_buf[num - Length + 10] << 8) |
                                          data_buf[num - Length + 9]));
+
+            Flow.OF_DX_AF =
+              ((double)Flow.OF_DX2FIX -
+               ((int)((Flow.GYRO[1] * 3 * 100)) / 100)) /
+              (Flow.ALT_RATE_OF_CHANGE == 0 ? 1
+                                            : (Flow.ALT_RATE_OF_CHANGE * 1.5));
+            Flow.OF_DY_AF =
+              ((double)Flow.OF_DY2FIX -
+               ((int)((Flow.GYRO[0] * 3 * 100)) / 100)) /
+              (Flow.ALT_RATE_OF_CHANGE == 0 ? 1
+                                            : (Flow.ALT_RATE_OF_CHANGE * 1.5));
+
+            Flow.OF_DX_AF =
+              Flow.OF_DX_AF * Flow.OF_DX2FIX <= 0 ? 0 : Flow.OF_DX_AF;
+            Flow.OF_DY_AF =
+              Flow.OF_DY_AF * Flow.OF_DY2FIX <= 0 ? 0 : Flow.OF_DY_AF;
+
             Flow.OF_QUALITY = data_buf[num - Length + 15];
 
             flow_time =

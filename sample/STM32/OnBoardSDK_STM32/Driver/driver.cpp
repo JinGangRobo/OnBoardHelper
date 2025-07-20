@@ -1,6 +1,8 @@
 #include "driver.h"
 #include "main.h"
 
+#define USE_IMU_HEATER false
+
 static void
 Nvic_Init();
 
@@ -48,7 +50,8 @@ Loop_Task(void)
     tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
   }
 
-  if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 1000) // 1HZ
+  if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 1000 &&
+      USE_IMU_HEATER) // 1HZ
   {
     imu_temp_control(BMI088_read_temperature());
     tick[3] = v->protocolLayer->getDriver()->getTimeStamp();

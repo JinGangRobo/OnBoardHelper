@@ -249,7 +249,7 @@ calculate_position(void)
     static uint64_t tick = 0;
 
     Flow.TAR_ANGLE_PITCH =
-      Position_Type_PID(&err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX2, 0);
+      Position_Type_PID(&err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX_AF, 0);
     if (Flow.OF_DX2 < 30 && Flow.OF_DX2 > -30 || 1)
     {
       if (v->protocolLayer->getDriver()->getTimeStamp() - tick >
@@ -267,7 +267,7 @@ calculate_position(void)
   {
     debug_control_status = ControlMode::SDK_PID_STABLING;
     Flow.TAR_ANGLE_PITCH = Position_Type_PID(
-      &err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX2, Flow.TAR_SPEED_X);
+      &err_speed_x, &Pid_speed_x, (fp32)Flow.OF_DX_AF, Flow.TAR_SPEED_X);
   }
 
   if (last_rc_roll == true && rc_data.roll == 0)
@@ -275,7 +275,7 @@ calculate_position(void)
     static uint64_t tick = 0;
 
     Flow.TAR_ANGLE_ROLL =
-      Position_Type_PID(&err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY2, 0);
+      Position_Type_PID(&err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY_AF, 0);
     if (Flow.OF_DY2 < 30 && Flow.OF_DY2 > -30 || 1)
     {
       if (v->protocolLayer->getDriver()->getTimeStamp() - tick >
@@ -293,7 +293,7 @@ calculate_position(void)
   {
     debug_control_status = ControlMode::SDK_PID_STABLING;
     Flow.TAR_ANGLE_ROLL  = Position_Type_PID(
-      &err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY2, Flow.TAR_SPEED_Y);
+      &err_speed_y, &Pid_speed_y, (fp32)Flow.OF_DY_AF, Flow.TAR_SPEED_Y);
   }
 }
 
