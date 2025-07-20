@@ -13,6 +13,7 @@ Underlying_initialization()
   Buzzer_Init(200, 90);
   Optical_Usart_Init();
   UsartConfig();
+  BMI088_init();
 }
 
 void

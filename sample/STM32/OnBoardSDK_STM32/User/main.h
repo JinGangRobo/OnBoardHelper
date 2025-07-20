@@ -50,6 +50,7 @@
 #include "timer.h"
 
 #include "buzzer.h"
+#include "BMI088driver.h"
 #include "comunication.h"
 #include "control.h"
 #include "driver.h"
