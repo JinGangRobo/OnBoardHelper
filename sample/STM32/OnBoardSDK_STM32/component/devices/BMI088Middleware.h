@@ -10,6 +10,8 @@
 typedef float         fp32;
 typedef unsigned char bool_t;
 
+#define MPU6500_TEMP_PWM_MAX 5000
+
 /* BMI088 Pin definitions */
 #define BMI088_ACCEL_CS_GPIO_PORT GPIOA
 #define BMI088_ACCEL_CS_GPIO_PIN GPIO_Pin_4
@@ -56,11 +58,15 @@ void
 BMI088_GPIO_init(void);
 void
 BMI088_com_init(void);
+void
+heater_timer_init(void);
 uint8_t
 BMI088_read_write_byte(uint8_t txdata);
 void
 BMI088_delay_ms(uint16_t ms);
 void
 BMI088_delay_us(uint16_t us);
+void
+heater_pwm_set(uint16_t pwm);
 
 #endif

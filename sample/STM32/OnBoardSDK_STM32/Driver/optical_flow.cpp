@@ -81,6 +81,8 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
   static uint8_t  _data_len          = 0;
   static uint64_t last_time          = 0;
 
+  BMI088_read_gyro(Flow.GYRO);
+
   while (Length > 0)
   {
     switch (receiver_flow_flag)

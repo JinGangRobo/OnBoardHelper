@@ -21,5 +21,9 @@ bool_t
 bmi088_gyro_init(void);
 void
 BMI088_read(fp32 gyro[3], fp32 accel[3], fp32* temperate);
+fp32
+BMI088_read_temperature();
+void
+BMI088_read_gyro(fp32 gyro[3]);
 
 #endif

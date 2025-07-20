@@ -49,7 +49,7 @@ typedef double fp64;
 
 #define REMOTE_TO_ANGLE                                                        \
   800.0f // LB2的遥感是-10000 - 10000 ， 把遥控控制飞机姿态角度限制在-10度 -
-          // 10度，建议角度限制小一点，比较稳定
+         // 10度，建议角度限制小一点，比较稳定
 #define REMOTE_TO_VEL                                                          \
   200.0f // YAW轴的控制是采用角速度，使用角度控制，有点迟钝，可以自己使用角度控制，在模拟器中试试效果，推荐使用角速度控制。
 #define REMOTE_TO_VERTICAL                                                     \
@@ -106,11 +106,14 @@ typedef struct _Flow
   int16_t  OF_DY;
   int16_t  OF_DX2;
   int16_t  OF_DY2;
+  double   OF_DX_AF;
+  double   OF_DY_AF;
   int16_t  OF_DX2FIX;
   int16_t  OF_DY2FIX;
   uint32_t OF_ALT;
   uint16_t OF_ALT2;
   uint32_t HISTORY_OF_ALT[HISTORY_DATA_LENGTH];
+  fp32     GYRO[3];
   uint16_t TAR_ALT;
   int16_t  ALT_RATE_OF_CHANGE;
   float    DISTANCE_X;

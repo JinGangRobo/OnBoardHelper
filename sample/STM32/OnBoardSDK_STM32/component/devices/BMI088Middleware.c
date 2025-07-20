@@ -88,6 +88,58 @@ BMI088_com_init(void)
   SPI_Cmd(BMI088_SPI, ENABLE);
 }
 
+void
+heater_timer_init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStructure;
+  RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOF, ENABLE);
+  RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM10, ENABLE);
+  GPIO_InitStructure.GPIO_Pin   = GPIO_Pin_6; // PF6
+  GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
+  GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+  GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
+  GPIO_InitStructure.GPIO_PuPd  = GPIO_PuPd_UP;
+  GPIO_PinAFConfig(GPIOF, GPIO_PinSource6, GPIO_AF_TIM10);
+  GPIO_Init(GPIOF, &GPIO_InitStructure);
+
+  RCC_APB2PeriphResetCmd(RCC_APB2Periph_TIM10, ENABLE);
+  RCC_APB2PeriphResetCmd(RCC_APB2Periph_TIM10, DISABLE);
+
+  TIM_TimeBaseInitTypeDef TIM_TimeBaseStructure;
+  TIM_OCInitTypeDef       TIM_OCInitStructure;
+
+  /* Time base configuration */
+  TIM_TimeBaseStructure.TIM_Period        = 4999;
+  TIM_TimeBaseStructure.TIM_Prescaler     = 0;
+  TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;
+  TIM_TimeBaseStructure.TIM_CounterMode   = TIM_CounterMode_Up;
+  TIM_TimeBaseInit(TIM10, &TIM_TimeBaseStructure);
+
+  /* PWM mode configuration */
+  TIM_OCInitStructure.TIM_OCMode      = TIM_OCMode_PWM1;
+  TIM_OCInitStructure.TIM_OutputState = TIM_OutputState_Enable;
+  TIM_OCInitStructure.TIM_Pulse       = 0; // Initial duty cycle
+  TIM_OCInitStructure.TIM_OCPolarity  = TIM_OCPolarity_High;
+
+  /* Configure the PWM channel */
+  TIM_OC1Init(TIM10, &TIM_OCInitStructure);
+
+  TIM_OC1PreloadConfig(TIM10, TIM_OCPreload_Enable);
+  TIM_ARRPreloadConfig(TIM10, ENABLE);
+
+  /* Enable the timer */
+  TIM_Cmd(TIM10, ENABLE);
+  // TIM_CtrlPWMOutputs(TIM10, ENABLE);
+}
+
+void
+heater_pwm_set(uint16_t pwm)
+{
+  if (pwm > 4999)
+    pwm = 4999;
+  TIM_SetCompare1(TIM10, pwm);
+}
+
 /**
  * @brief  Send and receive one byte via SPI
  * @param  txdata: Data to transmit

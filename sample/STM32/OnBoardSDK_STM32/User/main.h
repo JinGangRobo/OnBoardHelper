@@ -49,8 +49,8 @@
 #include "string.h"
 #include "timer.h"
 
-#include "buzzer.h"
 #include "BMI088driver.h"
+#include "buzzer.h"
 #include "comunication.h"
 #include "control.h"
 #include "driver.h"
@@ -61,6 +61,8 @@
 #include "pid.h"
 #include "sub_information.h"
 #include "time.h"
+
+#include "imu_temp_ctrl.hpp"
 
 extern Vehicle* v;
 extern double   flow_time;

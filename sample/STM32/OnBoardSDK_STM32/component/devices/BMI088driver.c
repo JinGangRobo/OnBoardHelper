@@ -247,6 +247,42 @@ BMI088_read(fp32 gyro[3], fp32 accel[3], fp32* temperate)
   *temperate = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
 }
 
+void
+BMI088_read_gyro(fp32 gyro[3])
+{
+  uint8_t buf[8] = { 0, 0, 0, 0, 0, 0 };
+  int16_t bmi088_raw_temp;
+
+  BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
+  if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+  {
+    bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+    gyro[0]         = bmi088_raw_temp * BMI088_GYRO_SEN;
+    bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+    gyro[1]         = bmi088_raw_temp * BMI088_GYRO_SEN;
+    bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+    gyro[2]         = bmi088_raw_temp * BMI088_GYRO_SEN;
+  }
+}
+
+fp32
+BMI088_read_temperature()
+{
+  uint8_t buf[2] = { 0, 0 };
+  int16_t bmi088_raw_temp;
+
+  BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+
+  bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+
+  if (bmi088_raw_temp > 1023)
+  {
+    bmi088_raw_temp -= 2048;
+  }
+
+  return bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+}
+
 #if defined(BMI088_USE_SPI)
 
 static void

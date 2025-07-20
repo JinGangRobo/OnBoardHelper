@@ -11,6 +11,7 @@ Underlying_initialization()
   Timer_Condfig();
   Led_Gpio_Config();
   Buzzer_Init(200, 90);
+  heater_timer_init();
   Optical_Usart_Init();
   UsartConfig();
   BMI088_init();
@@ -44,6 +45,12 @@ Loop_Task(void)
   if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 500) // 2HZ
   {
     control_mode();
+    tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
+  }
+
+  if (v->protocolLayer->getDriver()->getTimeStamp() - tick[3] >= 1000) // 1HZ
+  {
+    imu_temp_control(BMI088_read_temperature());
     tick[3] = v->protocolLayer->getDriver()->getTimeStamp();
   }
 }
