@@ -164,12 +164,12 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
 
             Flow.OF_DX_AF =
               ((double)Flow.OF_DX2FIX -
-               ((int)((Flow.GYRO[1] * 3 * 100)) / 100)) /
+               ((int)((Flow.GYRO[0] * 3 * 100)) / 100)) /
               (Flow.ALT_RATE_OF_CHANGE == 0 ? 1
                                             : (Flow.ALT_RATE_OF_CHANGE * 1.5));
             Flow.OF_DY_AF =
-              ((double)Flow.OF_DY2FIX -
-               ((int)((Flow.GYRO[0] * 3 * 100)) / 100)) /
+              ((double)Flow.OF_DY2FIX +
+               ((int)((Flow.GYRO[1] * 3 * 100)) / 100)) /
               (Flow.ALT_RATE_OF_CHANGE == 0 ? 1
                                             : (Flow.ALT_RATE_OF_CHANGE * 1.5));
 
