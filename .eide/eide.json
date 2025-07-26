@@ -311,6 +311,18 @@
         "name": "::CMSIS",
         "files": [],
         "folders": []
+      },
+      {
+        "name": "component",
+        "files": [
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/component/devices/BMI088driver.c"
+          },
+          {
+            "path": "sample/STM32/OnBoardSDK_STM32/component/devices/BMI088Middleware.c"
+          }
+        ],
+        "folders": []
       }
     ]
   },
@@ -481,7 +493,8 @@
           "sample/STM32/OnBoardSDK_STM32/Project/RTE/_DJI_LIB",
           "osdk-core/modules/inc/payload",
           "osdk-core/modules/inc/flight",
-          "osdk-core/modules/inc"
+          "osdk-core/modules/inc",
+          "sample/STM32/OnBoardSDK_STM32/component/devices"
         ],
         "libList": [],
         "defineList": [
