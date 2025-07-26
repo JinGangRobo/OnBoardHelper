@@ -184,8 +184,8 @@ optical_data_analysis(uint8_t* data_buf, uint8_t num)
               (v->protocolLayer->getDriver()->getTimeStamp() - last_time) *
               0.001f;
             last_time = v->protocolLayer->getDriver()->getTimeStamp();
-            Flow.DISTANCE_X += flow_time * Flow.OF_DX2FIX;
-            Flow.DISTANCE_Y += flow_time * Flow.OF_DY2FIX;
+            Flow.DISTANCE_X += flow_time * Flow.OF_DX_AF;
+            Flow.DISTANCE_Y += flow_time * Flow.OF_DY_AF;
             Length -= _data_len + 2;
             receiver_flow_flag = OFS_HEADER;
             break;
