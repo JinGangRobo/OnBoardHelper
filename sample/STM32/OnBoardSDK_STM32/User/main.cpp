@@ -60,7 +60,7 @@ main()
   uint8_t runOnce = 1;
   SystickConfig();
   // wait for A3 init
-  delay_nms(10000);
+  //delay_nms(10000);
   Underlying_initialization();
   printf("STM32F4 Board initialization finished!\r\n");
   while (1)
