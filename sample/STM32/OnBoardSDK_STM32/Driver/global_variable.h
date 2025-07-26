@@ -45,7 +45,7 @@ typedef double fp64;
 #define CONTROL_TIMEOUT 400
 
 #define REMOTE_TO_CONTROL_VERT 20000.0f
-#define REMOTE_TO_CONTROL_YAW 80.0f
+#define REMOTE_TO_CONTROL_YAW 70.0f
 
 #define REMOTE_TO_ANGLE                                                        \
   800.0f // LB2的遥感是-10000 - 10000 ， 把遥控控制飞机姿态角度限制在-10度 -
@@ -118,6 +118,8 @@ typedef struct _Flow
   int16_t  ALT_RATE_OF_CHANGE;
   float    DISTANCE_X;
   float    DISTANCE_Y;
+  float    DISTANCE_X_FILTER;
+  float    DISTANCE_Y_FILTER;
   float    TAR_POSITION_X;
   float    TAR_POSITION_Y;
   float    TAR_SPEED_X;
