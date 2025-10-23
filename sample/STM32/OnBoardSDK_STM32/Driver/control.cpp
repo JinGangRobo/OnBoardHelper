@@ -1,6 +1,10 @@
 #include "control.h"
 #include "main.h"
 
+#define RC_SW_HIG 1695
+#define RC_SW_MID 1024
+#define RC_SW_LOW 353
+
 Pid_error err_position_x;
 Pid_error err_position_y;
 Pid_error err_position_z;
@@ -34,16 +38,18 @@ control_task()
 
   // 用遥控摇杆开启或者关闭onboard sdk模式	  注意要夺回控制权或者放弃控制权
   // 方便飞机出问题可以用遥控器退出开发者模式  将光流距离清除
-  if ((rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2030) &&
+  if ((rc_full.sbus.data[7] == RC_SW_LOW ||
+       rc_full.sbus.data[9] != RC_SW_HIG) &&
       (sdk_mode == false ||
        control_device.deviceStatus != 2 && control_device.flightStatus != 1) &&
-      (rc_full.sbus.data[6] == 17))
+      (rc_full.sbus.data[6] == RC_SW_LOW))
   {
     sdk_mode = true;
     v->obtainCtrlAuthority();
     Flow.DISTANCE_X = Flow.DISTANCE_Y = 0;
   }
-  else if ((rc_full.sbus.data[7] != 17 && rc_full.sbus.data[9] == 2030) &&
+  else if ((rc_full.sbus.data[7] != RC_SW_LOW &&
+            rc_full.sbus.data[9] == RC_SW_HIG) &&
            (sdk_mode == true || control_device.deviceStatus == 2 &&
                                   control_device.flightStatus == 1))
   {
@@ -54,7 +60,7 @@ control_task()
   }
 
   // 紧急制动
-  if (rc_full.sbus.data[9] == 17 || rc_full.sbus.data[9] == 1024)
+  if (rc_full.sbus.data[9] == RC_SW_LOW || rc_full.sbus.data[9] == RC_SW_MID)
   {
     err_kill_switch = v->control->killSwitch(Control::KillSwitch::ENABLE, 1);
   }
@@ -303,7 +309,7 @@ void
 control_mode()
 {
   if (control_device.deviceStatus == 2 &&
-      (rc_full.sbus.data[9] == 17 || rc_full.sbus.data[9] == 1024))
+      (rc_full.sbus.data[9] == RC_SW_LOW || rc_full.sbus.data[9] == RC_SW_MID))
   {
     buzzer_note(10, 0.8, 0, 0);
   }
@@ -312,8 +318,9 @@ control_mode()
     // buzzer_on(800, 200);
     buzzer_note(3, 0.8, 0, 0);
   }
-  else if (rc_full.sbus.data[6] != 17 &&
-           (rc_full.sbus.data[7] == 17 || rc_full.sbus.data[9] != 2030))
+  else if (rc_full.sbus.data[6] != RC_SW_LOW &&
+           (rc_full.sbus.data[7] == RC_SW_LOW ||
+            rc_full.sbus.data[9] != RC_SW_HIG))
   {
     buzzer_note(400, 1, 0, 0); // idiot warning
   }
