@@ -13,6 +13,8 @@ Underlying_initialization()
   Timer_Condfig();
   Led_Gpio_Config();
   Buzzer_Init(200, 90);
+  Servo_Init(20000, 168);
+  set_servo_speed(0.0f); // Í£Ö¹Ðý×ª
   heater_timer_init();
   Optical_Usart_Init();
   UsartConfig();

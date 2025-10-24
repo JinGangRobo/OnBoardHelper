@@ -250,6 +250,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>flow_time</ItemText>
         </Ww>
+        <Ww>
+          <count>19</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>servo_action_counter,0x0A</ItemText>
+        </Ww>
       </WatchWindow1>
       <WatchWindow2>
         <Ww>

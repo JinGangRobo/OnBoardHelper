@@ -4,6 +4,8 @@
 #define RC_SW_HIG 1695
 #define RC_SW_MID 1024
 #define RC_SW_LOW 353
+#define SERVO_ACT_SPEED 23.0f
+#define SERVO_ACT_TIME 200
 
 Pid_error err_position_x;
 Pid_error err_position_y;
@@ -24,8 +26,9 @@ Pid_parameter Pid_speed_y = { 0.1, 0.001, 0.0, 2, 60.0, 16.0 };
 Pid_parameter Pid_position_z = { 0.02, 0.001, 0.0, 0.005, 20, 1.0 };
 
 ControlMode debug_control_status;
-bool        sdk_mode    = 0;
-int         alt_pid_err = 0;
+bool        sdk_mode             = 0;
+int         alt_pid_err          = 0;
+int         servo_action_counter = 0;
 
 // onboard sdk 发送控制飞机位置指令
 void
@@ -67,6 +70,38 @@ control_task()
   else
   {
     err_kill_switch = v->control->killSwitch(Control::KillSwitch::DISABLE, 1);
+  }
+
+  // 投弹
+  if (rc_full.sbus.data[5] == RC_SW_LOW &&
+      servo_action_counter < SERVO_ACT_TIME)
+  {
+    if (servo_action_counter < 0)
+    {
+      servo_action_counter = 0;
+    }
+    set_servo_speed(SERVO_ACT_SPEED);
+    servo_action_counter++;
+  }
+  if ((rc_full.sbus.data[5] == RC_SW_HIG ||
+       rc_full.sbus.data[5] == RC_SW_MID) &&
+      servo_action_counter > -SERVO_ACT_TIME)
+  {
+    if (servo_action_counter > 0)
+    {
+      servo_action_counter = 0;
+    }
+    set_servo_speed(-SERVO_ACT_SPEED);
+    servo_action_counter--;
+  }
+  if (abs(servo_action_counter) >= SERVO_ACT_TIME)
+  {
+    set_servo_speed(0);
+  }
+  if (rc_full.sbus.data[8] == RC_SW_HIG)
+  {
+    if (abs(servo_action_counter) < SERVO_ACT_TIME + 100)
+      servo_action_counter += rc_full.sbus.data[5] == RC_SW_LOW ? -20 : 20;
   }
 
   // 飞机没有起飞前把当前激光或者超声波高度数据记为目标高度(飞行过程中实际上靠飞机上的气压计，第三方测距只是防止飞机室内飞行)

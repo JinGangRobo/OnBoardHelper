@@ -5,6 +5,12 @@
 extern void
 Buzzer_Init(uint16_t arr, uint16_t psc);
 extern void
+Servo_Init(uint16_t arr, uint16_t psc);
+extern void
+servo_off(void);
+extern void
+set_servo_speed(float speed);
+extern void
 buzzer_on(uint16_t psc, uint16_t pwm);
 extern void
 buzzer_off(void);
